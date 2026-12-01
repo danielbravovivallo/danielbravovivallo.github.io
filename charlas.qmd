@@ -13,4 +13,5 @@ title: "Charlas"
 
 ::: {.db-pubs}
 - [6 de octubre de 2026]{.db-fecha} *Cuando tres cartas forman una recta: el álgebra y la geometría del juego SET*. 9°&nbsp;Encuentro de Geometría y Topología: Escuelas y Liceos, Universidad Metropolitana de Ciencias de la Educación (UMCE), Santiago. [Noticia](https://www.umce.cl/noticia/9-encuentro-de-geometria-y-topologia/)
+- [7 de abril de 2026]{.db-fecha} *Tetraedro de Sierpiński con papel*. Semana de las Matemáticas, Colegio Los Conquistadores, Valdivia. [Láminas](media/charlas/2026-04-07-semana-matematicas-tetraedro-sierpinski.pdf)
 :::

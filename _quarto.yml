@@ -27,6 +27,8 @@ website:
         text: Columna Diamante
       - href: charlas.qmd
         text: Charlas
+      - href: actividades.qmd
+        text: Actividades
   page-footer:
     left: "Daniel Bravo Vivallo · ICFM, Universidad Austral de Chile"
     right: "[daniel.bravo@uach.cl](mailto:daniel.bravo@uach.cl)"

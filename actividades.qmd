@@ -1,0 +1,20 @@
+---
+title: "Actividades"
+---
+
+## Organización
+
+::: {.db-pubs}
+- [29 al 31 de julio de 2026]{.db-fecha} *III Simposio de Divulgación Matemática*. Red DIMAT Chile, Universidad de Los Lagos y Pontificia Universidad Católica de Chile, Santiago. Comité organizador. [Evento](https://simposio2026.dimatchile.cl/) · [Noticia](https://dimatchile.cl/2026/08/10/el-iii-simposio-de-divulgacion-matematica-consolida-red-nacional-dimat-y-convoca-a-cientos-de-estudiantes-en-santiago/)
+- [18 y 19 de julio de 2024]{.db-fecha} *Segundo Simposio de Divulgación en Matemáticas*. Universidad San Sebastián y Museo de Historia Natural de Concepción, Concepción. Comité organizador. [Evento](https://sites.google.com/view/segundo-simposio-div-mat/inicio)
+- [12 al 16 de enero de 2021]{.db-fecha} *Primer Congreso Chileno de Divulgación en Matemáticas*. Universidad Austral de Chile y Universidad Metropolitana de Ciencias de la Educación, en línea. Comité organizador. [Evento](https://sites.google.com/umce.cl/congresodivulgacionmatematica/inicio)
+:::
+
+## Participación
+
+::: {.db-pubs}
+- [15 al 18 de diciembre de 2026]{.db-fecha} *XCIV&nbsp;Encuentro Anual de la Sociedad de Matemática de Chile*. Pontificia Universidad Católica de Chile, Santiago.
+- [31 de julio de 2026]{.db-fecha} *Premiación de la Semana de la Matemática 2026*. III Simposio de Divulgación Matemática, Pontificia Universidad Católica de Chile, Santiago. En representación de la Sociedad de Matemática de Chile.
+- [20 y 21 de julio de 2026]{.db-fecha} *Asamblea General de la Unión Matemática Internacional (IMU)*. Nueva York. Uno de los tres delegados de Chile, como vicepresidente de la Sociedad de Matemática de Chile. [Noticia](https://www.mathunion.org/imu-news/archive/2026/imu-news-138-july-2026)
+- [25 al 28 de noviembre de 2025]{.db-fecha} *XCIII&nbsp;Encuentro Anual de la Sociedad de Matemática de Chile*. Vicuña. [Evento](https://somachi2025.cl/)
+:::

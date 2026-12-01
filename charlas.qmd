@@ -7,6 +7,7 @@ title: "Charlas"
 ::: {.db-pubs}
 - [17 de noviembre de 2026]{.db-fecha} *La resolución columna-diamante sobre anillos de monomios cuadráticos*. Coloquio CATA 2026-Otoño, Instituto de Matemáticas, UNAM, Ciudad de México. [Láminas](media/charlas/2026-11-17-coloquio-cata-columna-diamante.pdf) · [Evento](https://sites.google.com/izt.uam.mx/cata-2026-o-coloquio/inicio)
 - [16 de octubre de 2026]{.db-fecha} *La resolución columna-diamante sobre anillos de monomios cuadráticos*. Seminario de Álgebra del IMERL, Universidad de la República, Montevideo. [Evento](https://www.cmat.edu.uy/eventos/seminarios/seminario-de-algebra-del-imerl)
+- [24 de abril de 2026]{.db-fecha} *Resoluciones columna diamante sobre anillos cocientes por monomios cuadráticos*. XXXVIII&nbsp;Jornada de Matemática de la Zona Sur, Universidad del Bío-Bío, Concepción. [Evento](https://ciencias.ubiobio.cl/jmzs/)
 :::
 
 ## Divulgación

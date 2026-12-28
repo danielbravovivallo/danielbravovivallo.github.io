@@ -186,3 +186,11 @@ main a { text-decoration: underline; text-underline-offset: 2px; }
   background: $db-white;
 }
 @media (max-width: 575.98px) { .db-app { height: 720px; } }
+
+// Juegos: en la barra se ve solo un círculo; el nombre queda para lectores de pantalla
+// y aparece con el menú plegado (celular)
+@media (min-width: 992px) {
+  .navbar .nav-link[href$="juegos.html"] .menu-text {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+}

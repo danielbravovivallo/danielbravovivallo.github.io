@@ -30,6 +30,9 @@ website:
         text: Charlas
       - href: actividades.qmd
         text: Actividades
+      - href: juegos.qmd
+        icon: circle
+        text: Juegos
   page-footer:
     left: "Daniel Bravo Vivallo · ICFM, Universidad Austral de Chile"
     right: "[daniel.bravo@uach.cl](mailto:daniel.bravo@uach.cl)"

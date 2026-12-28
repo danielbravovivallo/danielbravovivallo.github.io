@@ -1,0 +1,15 @@
+---
+title: "Juegos"
+---
+
+## SET en línea
+
+![](images/juego-set.svg){.db-figure fig-alt="Tres cartas que forman un set: triángulo sólido, cuadrado vacío y círculo a rayas, rojos, con marco redondo de línea continua, discontinua y punteada"}
+
+Tres cartas forman un *set* si cada atributo es igual en las tres o distinto en las tres. Es decir, si son una recta en el espacio afín $\mathbb{F}_3^n$. Se puede jugar con el mazo clásico de 81 cartas o con una versión nueva, de 4 o 5 atributos.
+
+Para jugar a distancia, crea una sala y envía el enlace: caben hasta 8 personas, desde el computador o el celular. También se puede jugar contra un robot.
+
+[Jugar SET en línea](juegos/set/index.html){.btn .btn-primary}
+
+[Ver la versión de seis atributos y 729 cartas](juegos/set/index.html#seis)

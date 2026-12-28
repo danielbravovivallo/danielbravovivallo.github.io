@@ -85,6 +85,8 @@ details summary{cursor:pointer;color:var(--azul);font-weight:600;min-height:44px
 @media(max-width:900px){#partida .main,#caps .main,.low{grid-template-columns:minmax(0,1fr)}.conf{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){#table{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pane{padding:12px}.grid{gap:6px}.blk{gap:1px}#caps[data-n="4"] #cube{height:230px}#caps #cube{height:300px}.figs b{font-size:25px}.figs div{padding:8px 6px}.wrap{padding-inline:16px}}
 
+:root{--n0:light-dark(#c0392b,#ef5a4a);--n1:light-dark(#d4a017,#f0bd35);--n2:light-dark(#1f5fa0,#5a9ae6)}
+
 .main{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}
 .lob{max-width:560px;margin:32px auto;display:grid;gap:18px}
 .lob label:not(.chk),.opts label:not(.chk){display:grid;gap:4px;font-size:16px;color:var(--muted)}
@@ -97,6 +99,29 @@ input[type=text]{width:100%;min-height:46px;font-size:17px;padding:6px 12px;bord
 .net::before{content:"";width:9px;height:9px;transform:rotate(45deg);background:var(--rojo);flex:none}.net.ok::before{background:var(--verde)}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.last{grid-template-columns:repeat(3,48px) minmax(0,1fr)}.score{gap:6px 14px}.nine #table{grid-template-columns:repeat(3,minmax(0,1fr))}}
+button,.card,.cell{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#table.sq,.sq{max-width:600px}#table.sq .card{padding:3px}.last .q{grid-column:span 1}
+summary h3{color:var(--ink)}summary::before{content:"";width:9px;height:9px;border:solid var(--azul);border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 14px 0 4px}details[open] summary::before{transform:rotate(45deg)}
+.why{font-size:15px;color:var(--muted);margin:-4px 0 0 28px}
+.gu{display:grid;gap:10px;border-top:1px solid var(--rule);padding-top:14px}
+.gu fieldset{border:0;margin:0;padding:0;display:grid;grid-template-columns:76px repeat(3,minmax(0,1fr));gap:6px;align-items:center;font-size:15px}
+.chip{min-height:44px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);cursor:pointer;padding:2px 4px;font-size:15px;line-height:1.15}
+.chip[aria-pressed=true]{border-color:var(--azul);box-shadow:0 0 0 1.5px var(--azul);background:var(--tint)}
+.gf{display:flex;gap:14px;align-items:center}.gf .card{width:120px;cursor:default}
+.solo{display:grid;gap:10px;border-top:1px solid var(--rule);padding-top:16px}
+#seis .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:620px}
+#seis .card{cursor:default}
+.at{display:grid;grid-template-columns:78px repeat(3,minmax(0,1fr)) 82px;gap:6px;align-items:center;font-size:15px;max-width:760px}
+.at span.v{text-align:center}.at .ig{color:var(--muted)}.at .di{color:var(--azul);font-weight:600}
+#m24{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+#seis section{margin-top:26px;display:grid;gap:14px}
+@media(max-width:600px){
+#m24{grid-template-columns:repeat(4,minmax(0,1fr))}.at{grid-template-columns:62px repeat(3,minmax(0,1fr)) 64px;gap:4px;font-size:13px}.at .chip{font-size:13px}
+body.play .wrap{padding-top:8px}body.play header{padding-bottom:6px;flex-wrap:nowrap}body.play h1{font-size:22px}body.play header .btn{min-height:36px;padding:4px 14px;font-size:15px}
+body.play .net{padding-top:6px;font-size:14px}body.play #game .main{margin-top:6px!important;gap:14px}body.play .pane{padding:10px;gap:8px}
+body.play #msg{font-size:21px}body.play .hint{font-size:15px;min-height:2.9em;line-height:1.4}body.play .score b{font-size:23px}body.play .score{font-size:14px}
+body.play #table{gap:6px}
+.gf .card{width:92px}#hostopts{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -110,13 +135,20 @@ input[type=text]{width:100%;min-height:46px;font-size:17px;padding:6px 12px;bord
 <p id="l-p">Crea una sala, envía el mismo enlace a todos y jueguen cada uno desde su pantalla. Caben hasta 8 personas.</p>
 <label>Tu nombre<input type="text" id="nm" maxlength="20" autocomplete="given-name"></label>
 <div class="opts" id="opts">
-<label>Cartas<select id="o-small"><option value="1">27 cartas, todas sólidas (para empezar)</option><option value="0">81 cartas, el juego completo</option></select></label>
+<label>Cartas<select id="o-deck">
+<option value="clasica">SET clásico, 81 cartas</option>
+<option value="n4">Versión nueva, 4 atributos: 81 cartas</option>
+<option value="n5">Versión nueva, 5 atributos: 243 cartas</option>
+<option value="n6">Versión nueva, 6 atributos: 729 cartas (solo para mirar)</option>
+<option value="facil">Para empezar, 27 cartas todas sólidas</option></select></label>
 <label>Forma de jugar<select id="o-coop"><option value="0">Competir, un punto por set</option><option value="1">En equipo, sin restar puntos</option></select></label>
-<label class="chk"><input type="checkbox" id="o-help" checked>Permitir pistas</label>
-<label class="chk"><input type="checkbox" id="o-hid" checked>Carta oculta al final</label>
+<label class="chk"><input type="checkbox" id="o-help">Permitir pistas</label>
+<div><label class="chk"><input type="checkbox" id="o-hid">Carta oculta al final</label>
+<p class="why">Al repartir se aparta una carta sin mostrarla. Cuando ya no quedan sets, quien deduzca cuál es, mirando las que sobraron, gana 3 puntos.</p></div>
 </div>
 <button class="btn" id="go">Crear sala</button>
 <p class="axes" id="j-s" hidden aria-live="polite"></p>
+<div class="solo" id="l-solo"><h3>O juega sin compañía</h3><label id="l-pace">Ritmo del robot<select id="o-pace"><option value="90">Tranquilo, cerca de 1 min y medio por set</option><option value="45">Medio, cerca de 45 s</option><option value="20">Rápido, cerca de 20 s</option></select></label><button class="btn ghost" id="solo">Jugar contra el robot</button></div>
 </section>
 <section class="lob" id="l-wait" hidden>
 <h2 id="w-t">Envía este enlace</h2>
@@ -129,6 +161,17 @@ input[type=text]{width:100%;min-height:46px;font-size:17px;padding:6px 12px;bord
 </section>
 </main>
 
+<main id="seis" hidden>
+<section><h2>SET con seis atributos</h2>
+<p>Son 3⁶ = 729 cartas: los puntos de F₃⁶. Dos cartas cualesquiera determinan la tercera. Toca los valores de las cartas 1 y 2, y la 3 se completa sola.</p>
+<div class="three" id="s3"></div><div class="at" id="s-at" aria-live="polite"></div>
+<div class="row"><button class="btn" id="s-r">Otro set al azar</button><button class="btn ghost" id="s-1">Ejemplo 1</button><button class="btn ghost" id="s-2">Ejemplo 2</button></div></section>
+<section><h2>Así se vería una mesa</h2>
+<p>Con 24 cartas se esperan 2,78 sets en promedio, lo mismo que con 12 cartas en el clásico. Pero para asegurar uno harían falta 113 cartas, contra 21 en el clásico y 46 con cinco atributos.</p>
+<p id="m-s" aria-live="polite"></p><div id="m24"></div>
+<div class="row"><button class="btn" id="m-f">Mostrar un set</button><button class="btn ghost" id="m-n">Otra mesa</button><button class="btn ghost" id="s-back">Volver al juego</button></div></section>
+</main>
+
 <main id="game" hidden>
 <p class="net" id="net" aria-live="polite"></p>
 <div class="main" style="margin-top:12px">
@@ -136,30 +179,37 @@ input[type=text]{width:100%;min-height:46px;font-size:17px;padding:6px 12px;bord
 <div class="top"><div class="msg" aria-live="polite"><span class="dot" id="dot"></span><h2 id="msg"></h2></div><div class="score" id="score"></div></div>
 <p class="hint" id="hint"></p>
 <div id="table"></div>
-<div class="row"><button class="btn" id="none">No hay set</button><button class="btn ghost" id="clue">Pista</button><button class="btn ghost" id="newg">Otra partida</button></div>
+<div class="row"><button class="btn" id="none">No hay set</button><button class="btn ghost" id="clue">Pista</button><button class="btn" id="newg">Otra partida</button></div>
+<div class="gu" id="gu" hidden></div>
 <div class="last" id="last"></div>
 </section>
 <section class="pane" aria-label="Plano">
-<h3 id="map-t"></h3>
+<details id="mapd"><summary><h3>La mesa como puntos</h3></summary>
 <div class="grid" id="map" style="grid-template-columns:repeat(3,minmax(0,1fr))"></div>
 <p class="axes" id="axes"></p>
+</details>
 <label class="chk"><input type="checkbox" id="o-vec">Mostrar coordenadas</label>
-<label class="chk"><input type="checkbox" id="o-third">Marcar la tercera carta (ayuda solo para ti)</label>
+<label class="chk" id="l-third"><input type="checkbox" id="o-third">Marcar la tercera carta en el plano</label>
 </section>
 </div>
 <section class="conf" id="hostopts" aria-label="Opciones de la próxima partida"></section>
+<div class="row" id="hostb" style="margin-top:16px"><button class="btn ghost" id="again">Empezar de nuevo con estas opciones</button><button class="btn ghost" id="fin">Terminar la partida</button></div>
 </main>
 </div>
 
 <dialog id="dlg">
 <h2>Cómo se juega</h2>
-<p>Cada carta tiene número (1, 2, 3), color (azul, verde, rojo), relleno (vacío, rayado, sólido) y forma (rombo, óvalo, onda).</p>
-<p><b>Un set son tres cartas en las que cada atributo es igual en las tres o distinto en las tres.</b> Este es un set: cambian el número y la forma, y coinciden el color y el relleno.</p>
+<p><b>Un set son tres cartas en las que cada atributo es igual en las tres o distinto en las tres.</b></p>
+<h3>Clásico</h3><p>Los atributos son número, color, relleno y forma. En este set cambian el número y la forma, y coinciden el color y el relleno.</p>
 <div class="ex" id="ex"></div>
+<h3>Versión nueva</h3><p>Los atributos son color, figura, tamaño y relleno, y con cinco se agrega el marco. En este set cambian el color, el tamaño y el marco, y coinciden la figura y el relleno.</p>
+<div class="ex" id="ex2"></div>
+<h3>Partida</h3>
 <ul><li>No hay turnos: quien vea un set toca sus tres cartas y gana 1 punto. Si compiten y no es set, pierde 1.</li>
 <li>Si crees que no hay ninguno, pulsa «No hay set». Si aciertas ganas 1 punto y se abren más cartas.</li>
-<li>Al final queda una carta que nunca se mostró. Cada persona tiene un intento para deducirla en el plano: vale 3 puntos. En todo el mazo, cada valor de cada atributo aparece la misma cantidad de veces.</li>
-<li>Con 27 cartas, el relleno siempre es sólido y solo hay que mirar número, color y forma.</li></ul>
+<li><b>Carta oculta.</b> Si activas esta opción, se aparta una carta al azar antes de empezar y nadie la ve. Al final sobran algunas cartas sin sets, y cada persona tiene un intento para deducir la que falta. Se puede porque cada valor aparece la misma cantidad de veces en el mazo, y quitar un set no altera la cuenta módulo 3: asignando 0, 1 y 2 a los valores, cada atributo debe sumar 0 entre las que sobran y la oculta.</li>
+<li>Quien crea la sala debe mantener la página abierta. Si sales un momento, por ejemplo para enviar el enlace, al volver se reconecta sola.</li>
+</ul>
 <div style="text-align:right;margin-top:18px"><button class="btn" id="close">Entendido</button></div>
 </dialog>
 
@@ -200,44 +250,57 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 // Servidor que presenta a los dos navegadores. {} usa el servicio público de PeerJS.
 const SERVIDOR=window.SET_SERVIDOR||{};
 const $=i=>document.getElementById(i),R=n=>Math.floor(Math.random()*n);
-const V=i=>[i%3,Math.floor(i/3)%3,Math.floor(i/9)%3,Math.floor(i/27)];
-const I=v=>v[0]+3*v[1]+9*v[2]+27*v[3];
-const ALL=[...Array(81).keys()];
-const T=ALL.map(a=>ALL.map(b=>I(V(a).map((x,i)=>(6-x-V(b)[i])%3))));
+const V=i=>[i%3,Math.floor(i/3)%3,Math.floor(i/9)%3,Math.floor(i/27)%3,Math.floor(i/81)%3,Math.floor(i/243)];
+const I=v=>v.reduceRight((q,x)=>3*q+x,0);
+const third=(a,b)=>{const w=V(b);return I(V(a).map((x,i)=>(6-x-w[i])%3))}; // −(a+b)
+const TODAS=[...Array(729).keys()],NUEVO=[['color',['rojo','amarillo','azul']],['figura',['triángulo','cuadrado','círculo']],['tamaño',['chico','mediano','grande']],['relleno',['sólido','vacío','rayas']],['marco',['redondo','cuadrado','hexagonal']],['línea',['continua','discontinua','punteada']]];
+const CLAS=[['número',['1','2','3']],['color',['azul','verde','rojo']],['relleno',['vacío','rayado','sólido']],['forma',['rombo','óvalo','onda']]];
+// n: cartas en la mesa. ids: cartas del mazo como puntos de F₃ᵏ
+const MAZO={clasica:{k:4,n:12,at:CLAS},facil:{k:4,n:9,at:CLAS,fijo:2},n4:{k:4,n:12,at:NUEVO.slice(0,4),nuevo:1},n5:{k:5,n:16,at:NUEVO.slice(0,5),nuevo:1},n6:{k:6,n:24,at:NUEVO,nuevo:1}};
+for(const m of Object.values(MAZO))m.ids=TODAS.slice(0,3**m.k).filter(i=>m.fijo==null||V(i)[2]===2);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const mk=s=>({get(k){try{return JSON.parse(s().getItem('set2-'+k))}catch(e){return null}},set(k,v){try{v==null?s().removeItem('set2-'+k):s().setItem('set2-'+k,JSON.stringify(v))}catch(e){}}});
 const ses=mk(()=>sessionStorage),loc=mk(()=>localStorage);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clean=s=>String(s??'').replace(/\s+/g,' ').trim().slice(0,20);
 const code=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')};
-const COL=['azul','verde','rojo'],FIL=['vacío','rayado','sólido'],FOR=['rombo','óvalo','onda'],ATR=['número','color','relleno','forma'];
-$('defs').innerHTML=COL.map((c,i)=>`<pattern id="h${i}" width="6" height="5" patternUnits="userSpaceOnUse"><rect width="6" height="1.9" style="fill:var(--${c})"/></pattern>`).join('');
+const COL=['azul','verde','rojo'];
+$('defs').innerHTML=COL.map((c,i)=>`<pattern id="h${i}" width="6" height="5" patternUnits="userSpaceOnUse"><rect width="6" height="1.9" style="fill:var(--${c})"/></pattern>`).join('')+[0,1,2].map(i=>`<pattern id="n${i}" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="3" height="8" style="fill:var(--n${i})"/></pattern>`).join('');
 const PATH=['M0-27L13 0L0 27L-13 0Z','M-12-15A12 12 0 0 1 12-15V15A12 12 0 0 1-12 15Z','M-5-26C10-30 15-17 9-6C5 2 8 7 11 14C14 24 3 29-5 26C-14 22-13 12-8 3C-4-4-8-9-11-15C-14-21-10-25-5-26Z'];
-function svg(i){const [n,c,f,s]=V(i),k=n+1,col=`var(--${COL[c]})`,fill=['none',`url(#h${c})`,col][f];
+const FIG=['M0-57L50 28H-50Z','M-42-42H42V42H-42Z','M0-49A49 49 0 1 1 0 49A49 49 0 1 1 0-49Z'];
+const MAR=['M0-92A92 92 0 1 1 0 92A92 92 0 1 1 0-92Z','M-92-92H92V92H-92Z','M0-107L93-53.5V53.5L0 107L-93 53.5V-53.5Z'],RAYA=['','stroke-dasharray:15 10','stroke-dasharray:.1 11;stroke-linecap:round'];
+function svg(i,d=mz()){
+  if(d.nuevo){const [c,f,t,r,m,l]=V(i),z=[.72,1,1.32][t],col=`var(--n${c})`,b=d.k>4?116:82;
+    return `<svg viewBox="${-b} ${-b} ${2*b} ${2*b}" aria-hidden="true">${d.k>4?`<path d="${MAR[m]}" style="fill:none;stroke:var(--ink);stroke-width:${l===2?6.5:4.5};${RAYA[d.k>5?l:0]}"/>`:''}<path d="${FIG[f]}" transform="scale(${z})" style="fill:${[col,'none',`url(#n${c})`][r]};stroke:${col};stroke-width:${5/z}"/></svg>`}
+  const [n,c,f,s]=V(i),k=n+1,col=`var(--${COL[c]})`,fill=['none',`url(#h${c})`,col][f];
   let g='';for(let j=0;j<k;j++)g+=`<path transform="translate(${60+(j-(k-1)/2)*34} 38)" d="${PATH[s]}" style="fill:${fill};stroke:${col};stroke-width:3"/>`;
   return `<svg viewBox="0 0 120 76" aria-hidden="true">${g}</svg>`}
-const name=i=>{const [n,c,f,s]=V(i);return `${n+1} ${FOR[s]}${n?'s':''} ${COL[c]}, ${FIL[f]}`};
-const vec=i=>`(${V(i).join(',')})`;
-const dirOf=(a,b)=>{let d=V(a).map((x,i)=>(V(b)[i]-x+3)%3);const p=d.find(x=>x);if(p===2)d=d.map(x=>x*2%3);return d};
-const weight=s=>dirOf(s[0],s[1]).filter(x=>x).length;
-function sets(t){const o=[],S=new Set(t);for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){const c=T[t[i]][t[j]];if(S.has(c)&&t.indexOf(c)>j)o.push([t[i],t[j],c])}return o}
-function focusKeep(f){const a=document.activeElement,k=a?.dataset?.i,p=a?.closest?.('#table,#map,#cgrid')?.id;f();if(k!=null&&p)$(p).querySelector(`[data-i="${k}"]`)?.focus({preventScroll:true})}
+const name=(i,d=mz())=>{const v=V(i);if(d.nuevo)return d.at.map((a,j)=>(j===4?'marco ':j===5?'línea ':'')+a[1][v[j]]).join(', ');
+  return `${v[0]+1} ${CLAS[3][1][v[3]]}${v[0]?'s':''}, ${CLAS[1][1][v[1]]}, ${CLAS[2][1][v[2]]}`};
+const vec=i=>`(${V(i).slice(0,mz().k).join(',')})`;
+const weight=s=>{const a=V(s[0]),b=V(s[1]);return a.filter((x,i)=>x!==b[i]).length};
+function sets(t){const o=[],P=new Map(t.map((c,i)=>[c,i]));for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){const c=third(t[i],t[j]);if(P.get(c)>j)o.push([t[i],t[j],c])}return o}
+const mz=()=>MAZO[S?.o?.deck]||MAZO.clasica;
 const onCell=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b&&!b.disabled)f(+b.dataset.i)});
+function focusKeep(f){const a=document.activeElement,k=a?.dataset?.i,p=a?.closest?.('#table,#map')?.id;f();if(k!=null&&p)$(p).querySelector(`[data-i="${k}"]`)?.focus({preventScroll:true})}
 
-$('ex').innerHTML=[18,46,74].map(i=>`<div class="card">${svg(i)}</div>`).join('');
-
-const MAXP=8;
+const MAXP=8,ROBOT='robot';
 let me=0,room=null,peer=null,conn=null,G=null,S=null,myName='',sel=[],clue=[],heard=0,token=null,stop=false;
+let pt=null; // clave que permite recuperar la sala en el servidor
 let P=[]; // solo en quien crea la sala: {name,token,sc,tried,conn,heard}; P[0] es esa persona
-const here=p=>p===P[0]||!!p.conn?.open;
+const here=p=>p===P[0]||p.bot||!!p.conn?.open;
+$('ex').innerHTML=[18,46,74].map(i=>`<div class="card">${svg(i)}</div>`).join('');$('ex2').innerHTML=[0,91,182].map(i=>`<div class="card">${svg(i,MAZO.n5)}</div>`).join('');
 const O=Object.assign({vec:false,third:false},loc.get('ver'));
 
 // ---- árbitro: solo corre en la pantalla de quien crea la sala ----
-const readOpt=()=>({small:$('o-small').value==='1',coop:$('o-coop').value==='1',help:$('o-help').checked,hid:$('o-hid').checked});
+const OPT=['deck','coop','help','hid','pace'];
+const readOpt=()=>({deck:MAZO[$('o-deck').value]&&$('o-deck').value!=='n6'?$('o-deck').value:'clasica',coop:$('o-coop').value==='1',help:$('o-help').checked,hid:$('o-hid').checked});
+{const v=loc.get('op')||{};for(const k of OPT){const e=$('o-'+k),b=e.type==='checkbox';if(v[k]!=null)b?e.checked=v[k]===true:[...e.options].some(o=>o.value===v[k])&&(e.value=v[k]);
+  e.addEventListener('change',()=>{if(k==='deck'&&e.value==='n6'){e.value='clasica';location.hash='seis';return}v[k]=b?e.checked:e.value;loc.set('op',v)})}}
 function deal(o){
-  const d=shuffle(o.small?ALL.filter(i=>V(i)[2]===2):ALL.slice()),hid=o.hid?d.pop():null;
-  P=P.filter(here);for(const p of P){p.sc=0;p.tried=false}
-  G={o,n:o.small?9:12,hid,table:[],deck:d,phase:'play',line:null,v:(G?.v||0)+1,ev:{k:'start'}};
+  const d=shuffle(MAZO[o.deck].ids.slice()),hid=o.hid?d.pop():null;
+  P=P.filter(here);for(const p of P){p.sc=0;p.tried=!!p.bot}
+  G={o,n:MAZO[o.deck].n,hid,table:[],deck:d,phase:'play',line:null,v:(G?.v||0)+1,ev:{k:'start'}};
   G.table=d.splice(0,G.n);settle();
 }
 function settle(){
@@ -250,7 +313,7 @@ function act(who,m){ // toda jugada pasa por aquí
   if(m.t==='set'&&G.phase==='play'){
     const s=m.s;if(!Array.isArray(s)||s.length!==3||new Set(s).size!==3)return;
     if(!s.every(i=>G.table.includes(i))){if(m.v!==G.v)G.ev={k:'late',who};else return}
-    else if(T[s[0]][s[1]]===s[2]){
+    else if(third(s[0],s[1])===s[2]){
       P[who].sc++;G.line={who,s};G.ev={k:'set',who,s};const big=G.table.length>G.n;
       for(const c of s){const i=G.table.indexOf(c);if(!big&&G.deck.length)G.table[i]=G.deck.pop();else G.table.splice(i,1)}
       settle();
@@ -261,11 +324,12 @@ function act(who,m){ // toda jugada pasa por aquí
     if(n){if(!G.o.coop)P[who].sc--;G.ev={k:'hay',who,n}}
     else{P[who].sc++;G.ev={k:'none',who};G.table.push(...G.deck.splice(-3));settle()}
   }else if(m.t==='guess'&&G.phase==='hidden'&&!P[who].tried){
-    if(!Number.isInteger(m.i)||m.i<0||m.i>80||G.table.includes(m.i))return;
+    if(!Number.isInteger(m.i)||!MAZO[G.o.deck].ids.includes(m.i)||G.table.includes(m.i))return;
     P[who].tried=true;
     if(m.i===G.hid){P[who].sc+=3;G.phase='over';G.ev={k:'found',who}}
     else{G.ev={k:'miss',who};allTried()}
   }else if(m.t==='new'&&G.phase==='over')deal(readOpt());
+  else if(m.t==='end'&&who===0&&G.phase!=='over'){G.phase='over';G.ev={k:'end'}}
   else return;
   push();
 }
@@ -274,17 +338,17 @@ function push(){
   if(G)G.e=(G.e||0)+1;
   let s={phase:'lobby'};if(G){const {deck,hid,...p}=G;s={...p,left:deck.length,hid:G.phase==='over'?hid:null}}
   Object.assign(s,{names:P.map(p=>p.name),on:P.map(here),sc:P.map(p=>p.sc),tried:P.map(p=>p.tried)});
-  ses.set('sala',{room,G,P:P.map(({name,token,sc,tried})=>({name,token,sc,tried}))});
+  ses.set('sala',{room,pt,G,P:P.map(({name,token,sc,tried,bot})=>({name,token,sc,tried,bot}))});
   P.forEach((p,i)=>{if(i&&p.conn?.open)p.conn.send({t:'state',me:i,s})});take(s);
 }
 function play(m){m.v=S.v;if(me===0)act(0,m);else if(conn?.open)conn.send(m)}
 
 // ---- conexión ----
 const link=()=>location.href.split('#')[0]+'#sala='+room;
-const ID=()=>'set-linea-'+room;
+const ID=()=>'set-l3-'+room;
 function net(t,ok){$('net').textContent=t;$('net').className='net'+(ok?' ok':'');$('w-s').textContent=t;$('j-s').textContent=t}
 function mkPeer(id,open){
-  peer?.destroy();const p=peer=id?new Peer(id,SERVIDOR):new Peer(SERVIDOR);
+  peer?.destroy();const p=peer=id?new Peer(id,{...SERVIDOR,token:pt}):new Peer(SERVIDOR);
   p.on('open',()=>open(p));
   p.on('disconnected',()=>setTimeout(()=>{if(p===peer&&!p.destroyed&&p.disconnected)p.reconnect()},1500));
   p.on('error',e=>{if(p!==peer)return;
@@ -328,17 +392,36 @@ function dial(){
     if(m.t==='full'||m.t==='moved'){stop=true;net(m.t==='full'?'La sala está llena.':'Abriste la sala en otra pestaña. Esta quedó detenida.');$('go').disabled=false}
     if(m.t==='state'&&valid(m.s,m.me)){me=m.me;m.s.names=m.s.names.map(clean);net(`Conectado a la sala de ${m.s.names[0]}`,true);take(m.s)}});
   c.on('close',()=>{if(c===conn)lost()})}
-function valid(s,k){const ok=a=>Array.isArray(a)&&a.every(i=>Number.isInteger(i)&&i>=0&&i<81),n=s?.names?.length;
+function valid(s,k){const ok=a=>Array.isArray(a)&&a.every(i=>Number.isInteger(i)&&i>=0&&i<729),n=s?.names?.length;
   if(!Array.isArray(s?.names)||n<2||n>99||!Number.isInteger(k)||k<1||k>=n||![s.on,s.sc,s.tried].every(a=>Array.isArray(a)&&a.length===n)||!s.sc.every(Number.isInteger))return false;
   if(s.phase==='lobby')return true;
   const w=e=>(e.who==null||Number.isInteger(e.who)&&e.who>=0&&e.who<n)&&(!e.s||ok(e.s)&&e.s.length===3);
-  return ok(s.table)&&s.o&&s.ev&&w(s.ev)&&(!s.line||s.line.s&&w(s.line))&&(s.hid==null||ok([s.hid]))&&Number.isInteger(s.left)&&(s.ev.n==null||Number.isInteger(s.ev.n))}
+  return ok(s.table)&&MAZO[s.o?.deck]&&s.ev&&w(s.ev)&&(!s.line||s.line.s&&w(s.line))&&(s.hid==null||ok([s.hid]))&&Number.isInteger(s.left)&&(s.ev.n==null||Number.isInteger(s.ev.n))}
 function lost(){if(!stop)net('Se cortó la conexión. Reintentando…')}
+let beat=Date.now();
 setInterval(()=>{ // latido y reconexión
   if(!peer)return;const now=Date.now();
+  if(now-beat>7000){heard=now;for(const p of P)p.heard=now} // la página estuvo dormida: dar tiempo a los demás
+  beat=now;
   if(me===0&&P.length){for(const p of P.slice(1))if(p.conn){if(p.conn.open&&now-p.heard<12000)p.conn.send({t:'ping'});else if(now-p.heard>=12000){const c=p.conn;gone(p);c.close()}}}
   else if(me&&!stop){if(conn?.open&&now-heard<12000)conn.send({t:'ping'});else if(now-heard>9000){lost();dial()}}
 },3000);
+let hidAt=0,lock=null;
+const awake=async()=>{try{if(document.body.classList.contains('play')&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock?.request('screen')}catch(e){}};
+document.addEventListener('visibilitychange',()=>{ // volver desde otra aplicación, por ejemplo tras enviar el enlace
+  if(document.hidden){hidAt=Date.now();return}
+  awake();if(!peer||stop)return;const long=Date.now()-hidAt>20000;
+  if(me===0){if(P.some((p,i)=>i&&p.conn?.open)?false:long||peer.disconnected)host()}
+  else if(long||!conn?.open)join();
+});
+
+// ---- robot ----
+let bt=0,blim=0,bv=-1,touch=0;
+setInterval(()=>{if(room!==ROBOT||G?.phase!=='play'||document.hidden||$('dlg').open)return;
+  if(bv!==G.v){bv=G.v;bt=0;const s=sets(G.table),w=s.length?Math.min(...s.map(weight)):3;blim=+$('o-pace').value*(.6+.15*w)*(.7+.6*Math.random())}
+  bt+=.5;if(bt<blim||(sel.length&&Date.now()-touch<3000))return;
+  const s=sets(G.table).sort((a,b)=>weight(a)-weight(b));act(1,s.length?{t:'set',s:s[0],v:G.v}:{t:'none',v:G.v});
+},500);
 
 // ---- pantalla ----
 function lobby(s){
@@ -349,21 +432,21 @@ function lobby(s){
 function take(s){if(s.phase==='lobby'){S=s;lobby(s);return}
   const fresh=!S||s.e!==S.e;S=s;
   if(fresh&&!(s.ev.k==='bad'&&s.ev.who!==me)){sel=sel.filter(i=>s.table.includes(i)&&s.ev.who!==me);clue=clue.filter(i=>s.table.includes(i)&&s.ev.k!=='set')}
-  $('lobby').hidden=true;$('game').hidden=false;
-  if(me===0&&$('opts').parentElement.id!=='hostopts'){$('hostopts').append(...$('opts').children)}
-  $('hostopts').hidden=me!==0;draw()}
-const WHY=s=>{const b=ATR.filter((_,i)=>s.reduce((q,x)=>q+V(x)[i],0)%3);return `Falla en ${b.join(', ')}: dos iguales y una distinta.`};
+  $('lobby').hidden=true;if($('game').hidden){$('game').hidden=false;document.body.classList.add('play');$('mapd').open=innerWidth>900;scrollTo(0,0)}awake();
+  if(me===0&&$('opts').parentElement.id!=='hostopts'){$('hostopts').append(...$('opts').children);if(room===ROBOT)$('hostopts').append($('l-pace'))}
+  $('hostopts').hidden=$('hostb').hidden=me!==0;draw()}
+const WHY=s=>{const b=mz().at.map(a=>a[0]).filter((_,i)=>s.reduce((q,x)=>q+V(x)[i],0)%3);return `Falla en ${b.join(', ')}: hay dos iguales y una distinta.`};
 function text(){
   const e=S.ev,y=e.who===me,o=S.names[e.who]??'',pt=S.o.coop;
   if(S.phase==='over'){
-    const h=S.hid!=null?(e.k==='found'?`${y?'Dedujiste':o+' dedujo'} la carta oculta. `:`La carta oculta era ${name(S.hid)}. `):'No quedan sets. ';
+    const h=S.hid!=null?(e.k==='found'?`${y?'Dedujiste':o+' dedujo'} la carta oculta. `:`La carta oculta era: ${name(S.hid)}. `):e.k==='end'?'':'No quedan sets. ';
     if(pt)return ['¡Partida completa!',`${h}Entre todos sumaron ${S.sc.reduce((a,b)=>a+b,0)} puntos.`,'w'];
     const top=Math.max(...S.sc),w=S.names.filter((_,i)=>S.sc[i]===top),my=S.sc[me]===top;
     return [w.length>1?'Empate':my?'¡Ganaste!':`Gana ${w[0]}`,h+(w.length>1?`${w.slice(0,-1).join(', ')} y ${w.at(-1)} tienen ${top}.`:`Puntaje mayor: ${top}.`),my?'w':'c'];
   }
   if(S.phase==='hidden'){
     if(S.tried[me])return ['Esa no era','Los demás todavía pueden intentarlo.','c'];
-    return ['¿Cuál es la carta oculta?',(e.k==='miss'?`${o} falló. `:'')+'Ya no quedan sets. Deduce la carta que nunca salió y tócala en el plano. Tienes un intento, vale 3 puntos.',''];
+    return ['¿Cuál es la carta oculta?',(e.k==='miss'?`${o} falló. `:'')+'Ya no quedan sets. Deduce la carta que nunca salió y ármala aquí abajo. Tienes un intento, vale 3 puntos.',''];
   }
   switch(e.k){
     case'set':return [y?'¡Set!':`Set de ${o}`,'Busca el siguiente.',y?'w':'c'];
@@ -377,46 +460,77 @@ function draw(){if(!S)return;focusKeep(()=>{
   const {table,phase,o}=S,[m,h,d]=text(),hid=phase==='hidden'&&!S.tried[me];
   $('msg').textContent=m;$('hint').textContent=h;$('dot').className='dot '+d;
   $('score').innerHTML=(o.coop?`<span>Entre todos<b>${S.sc.reduce((a,b)=>a+b,0)}</b></span>`:S.names.map((n,i)=>`<span class="${S.on[i]?'':'off'}">${i===me?'Tú':esc(n)}<b>${S.sc[i]}</b></span>`).join(''))+`<span>Mazo<b>${S.left}</b></span>`;
-  $('game').className=o.small?'nine':'';$('table').className=O.vec?'vec':'';
-  $('table').style.gridTemplateColumns=o.small?'repeat(3,minmax(0,1fr))':'';
+  const D=mz(),nv=D.nuevo;
+  $('table').className=(O.vec?'vec':'')+(nv?' sq':'');
+  $('table').style.gridTemplateColumns=o.deck==='facil'?'repeat(3,minmax(0,1fr))':nv?'repeat(4,minmax(0,1fr))':'';
   $('table').innerHTML=table.map(i=>`<button class="card${sel.includes(i)?' sel':''}${clue.includes(i)?' hi':''}" data-i="${i}" aria-pressed="${sel.includes(i)}" aria-label="${name(i)}">${svg(i)}<small>${vec(i)}</small></button>`).join('');
-  const third=O.third&&sel.length===2?T[sel[0]][sel[1]]:-1;
-  const cell=i=>{const on=table.includes(i),l=(phase!=='play'?S.hid===i:S.line?.s.includes(i));
-    return `<button class="cell${on?' on':''}${sel.includes(i)?' sel':''}${l?' ln':''}${i===third?' th':''}" data-i="${i}" ${hid?(on?'disabled':''):on&&phase==='play'?'':'disabled'} aria-label="${name(i)}">${on||l||hid||i===third?svg(i):''}</button>`};
-  let b='';for(let z=0;z<3;z++)for(const y of o.small?[2]:[0,1,2]){let q='';for(let k=0;k<9;k++)q+=cell(k+9*y+27*z);b+=`<div class="blk">${q}</div>`}
-  $('map').innerHTML=b;$('map-t').textContent=hid?'Toca la carta oculta':'La mesa como puntos';
-  $('axes').textContent=o.small?'Dentro de cada bloque: número → y color ↓. Cada bloque es una forma.':'Dentro de cada bloque: número → y color ↓. Entre bloques: relleno → y forma ↓.';
-  $('none').disabled=phase!=='play';$('clue').hidden=!o.help;$('clue').disabled=phase!=='play';
-  $('newg').hidden=phase!=='over'&&me!==0;$('newg').textContent=phase==='over'?'Otra partida':'Empezar de nuevo';
+  const t3=o.help&&O.third&&sel.length===2?third(...sel):-1;
+  const cell=i=>{const on=table.includes(i),l=phase!=='play'?S.hid===i:S.line?.s.includes(i);
+    return `<button class="cell${on?' on':''}${sel.includes(i)?' sel':''}${l?' ln':''}${i===t3?' th':''}" data-i="${i}" ${on&&phase==='play'?'':'disabled'} aria-label="${name(i)}">${on||l||i===t3?svg(i):''}</button>`};
+  let b='';for(let w=0;w<3**(D.k-4);w++)for(let z=0;z<3;z++)for(const y of D.fijo?[2]:[0,1,2]){let q='';for(let k=0;k<9;k++)q+=cell(k+9*y+27*z+81*w);b+=`<div class="blk"${w&&!z?' style="margin-top:12px"':''}>${q}</div>`}
+  $('map').innerHTML=b;$('map').style.maxWidth=D.k>4?'360px':'';
+  $('axes').textContent=nv?`Dentro de cada bloque: color → y figura ↓. Entre bloques: tamaño → y relleno ↓.${D.k>4?' Los tres grupos son los marcos.':''}`:D.fijo?'Dentro de cada bloque: número → y color ↓. Cada bloque es una forma.':'Dentro de cada bloque: número → y color ↓. Entre bloques: relleno → y forma ↓.';
+  $('none').hidden=phase!=='play';$('clue').hidden=!o.help||phase!=='play';$('l-third').hidden=!o.help;
+  $('newg').hidden=phase!=='over';$('fin').hidden=phase==='over';
+  const gu=$('gu');gu.hidden=!hid;
+  if(hid){if(!gs||gs.length!==D.k)gs=Array(D.k).fill(null);if(D.fijo)gs[2]=2;
+    const full=gs.every(x=>x!=null),id=full?I(gs):-1,dup=table.includes(id);
+    gu.innerHTML=D.at.map(([a,v],j)=>D.fijo&&j===2?'':`<fieldset><span>${a}</span>${v.map((x,q)=>`<button class="chip" data-g="${j},${q}" aria-pressed="${gs[j]===q}">${x}</button>`).join('')}</fieldset>`).join('')
+      +`<div class="gf">${full?`<div class="card">${svg(id)}</div>`:''}<button class="btn" id="g-ok" ${full&&!dup?'':'disabled'}>Es esta</button>${dup?'<span class="axes">Esa está en la mesa.</span>':full?'':'<span class="axes">Elige un valor en cada fila.</span>'}</div>`}
+  else if(phase==='play')gs=null;
   $('last').innerHTML=S.line?S.line.s.map(i=>`<i>${svg(i)}</i>`).join('')+`<span>Último set, de ${S.line.who===me?'ti':esc(S.names[S.line.who])}</span>`:'';
 })}
+let gs=null; // carta que se arma para adivinar la oculta
+$('gu').addEventListener('click',e=>{const c=e.target.closest('[data-g]');if(c){const [j,q]=c.dataset.g.split(',').map(Number);gs[j]=q;draw()}else if(e.target.id==='g-ok')play({t:'guess',i:I(gs)})});
 function pick(i){
+  touch=Date.now();
   if(S.phase!=='play'||!S.table.includes(i))return;
   const k=sel.indexOf(i);k>=0?sel.splice(k,1):sel.push(i);
   if(sel.length===3){const s=sel;sel=[];draw();play({t:'set',s})}else draw()}
-onCell('table',pick);onCell('map',i=>S.phase==='hidden'?play({t:'guess',i}):pick(i));
+onCell('table',pick);onCell('map',pick);
 $('none').onclick=()=>play({t:'none'});
-$('newg').onclick=()=>{if(me===0&&S.phase!=='over'){deal(readOpt());push()}else play({t:'new'})};
+$('newg').onclick=()=>play({t:'new'});$('again').onclick=()=>{sel=[];clue=[];deal(readOpt());push();scrollTo(0,0)};$('fin').onclick=()=>{play({t:'end'});scrollTo(0,0)};
 $('clue').onclick=()=>{const s=sets(S.table);if(!s.length){$('hint').textContent='Pista: no hay ningún set en la mesa.';return}
   let x=s.find(x=>clue.every(c=>x.includes(c)));if(!x){clue=[];x=s[0]}
   if(clue.length<2)clue.push(x.find(c=>!clue.includes(c)));draw();$('hint').textContent=clue.length===1?'Pista: esta carta está en un set.':'Pista: estas dos están en un set. ¿Cuál es la tercera?'};
 for(const k of['vec','third'])Object.assign($('o-'+k),{checked:O[k],onchange:e=>{O[k]=e.target.checked;loc.set('ver',O);draw()}});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);$('copy').textContent='Copiado'}catch(e){$('link').select();$('copy').textContent='Cópialo a mano'}setTimeout(()=>$('copy').textContent='Copiar enlace',2500)};
-if(navigator.share){$('share').hidden=false;$('share').onclick=()=>navigator.share({title:'SET en línea',text:'¿Jugamos SET?',url:$('link').value}).catch(()=>{})}
+if(navigator.share){$('share').hidden=false;$('share').className='btn';$('w-r').prepend($('share'));$('share').onclick=()=>navigator.share({title:'SET en línea',text:'¿Jugamos SET?',url:$('link').value}).catch(()=>{})}
 $('help').onclick=()=>$('dlg').showModal();$('close').onclick=()=>$('dlg').close();
 
 // ---- entrada ----
-function waitRoom(){$('begin').before($('opts'));$('l-new').hidden=true;$('l-wait').hidden=false;$('link').value=link();$('copy').disabled=true;host()}
+function waitRoom(){document.querySelector('#o-deck [value=n6]')?.remove();$('begin').before($('opts'));$('l-new').hidden=true;$('l-wait').hidden=false;$('link').value=link();$('copy').disabled=true;host()}
 $('nm').value=clean(loc.get('nombre'));
-const inv=/^#sala=([a-z0-9]{12})$/.exec(location.hash)?.[1],saved=ses.get('sala');
+const inv=/^#sala=([a-z0-9]{12})$/.exec(location.hash)?.[1],saved=ses.get('sala'),seis=location.hash==='#seis';
+const solo=()=>{document.querySelector('#o-deck [value=n6]')?.remove();room=ROBOT;net('Partida contra el robot',true)};
 $('begin').onclick=()=>{if(P.filter(here).length<2)return;deal(readOpt());push()};
-if(inv&&saved?.room===inv){ // quien creó la sala recargó la página
-  room=inv;P=saved.P;G=saved.G;if(!G)P=P.slice(0,1);waitRoom();push();
-}else if(inv){me=1;room=inv;$('opts').hidden=true;$('l-t').textContent='Te invitaron a jugar';$('l-p').textContent='Escribe tu nombre y entra a la sala.';$('go').textContent='Entrar'}
-$('go').onclick=()=>{const n=clean($('nm').value);if(!n){$('nm').focus();$('l-p').textContent='Escribe tu nombre para empezar.';return}
-  loc.set('nombre',n);myName=n;
-  if(!inv){room=code();P=[{name:n,sc:0,tried:false}];history.replaceState(null,'','#sala='+room);waitRoom();push()}
+if(seis)verSeis();
+else if(inv&&saved?.room===inv){ // quien creó la sala recargó la página
+  room=inv;pt=saved.pt;P=saved.P;G=saved.G;if(!G)P=P.slice(0,1);waitRoom();push();
+}else if(location.hash==='#robot'&&saved?.room===ROBOT&&saved.G){P=saved.P;G=saved.G;solo();push()}
+else if(inv){me=1;room=inv;$('opts').hidden=$('l-solo').hidden=true;$('l-t').textContent='Te invitaron a jugar';$('l-p').textContent='Escribe tu nombre y entra a la sala.';$('go').textContent='Entrar'}
+const nick=()=>{const n=clean($('nm').value);if(!n){$('nm').focus();$('l-p').textContent='Escribe tu nombre para empezar.';return null}loc.set('nombre',n);return myName=n};
+$('go').onclick=()=>{const n=nick();if(!n)return;
+  if(!inv){room=code();pt=code();P=[{name:n,sc:0,tried:false}];history.replaceState(null,'','#sala='+room);waitRoom();push()}
   else{stop=false;token=ses.get('token')||code();ses.set('token',token);$('go').disabled=true;$('l-p').textContent='';$('j-s').hidden=false;join()}};
+$('solo').onclick=()=>{P=[{name:clean($('nm').value)||'Tú',sc:0,tried:false},{name:'Robot',sc:0,tried:true,bot:true}];history.replaceState(null,'','#robot');solo();deal(readOpt());push()};
+
+// ---- seis atributos ----
+function verSeis(){
+  const D=MAZO.n6;let a=0,b=364,mesa=[],mark=[];$('lobby').hidden=true;$('seis').hidden=false;$('help').hidden=true;
+  const dr=()=>{const c=third(a,b),t=[a,b,c],v=t.map(V);
+    $('s3').innerHTML=t.map(i=>`<div class="card" role="img" aria-label="${name(i,D)}">${svg(i,D)}</div>`).join('');
+    $('s-at').innerHTML=D.at.map(([n,x],j)=>`<span>${n}</span>${[0,1].map(q=>`<button class="chip" data-c="${q},${j}">${x[v[q][j]]}</button>`).join('')}<span class="v">${x[v[2][j]]}</span><span class="${v[0][j]===v[1][j]?'ig':'di'}">${v[0][j]===v[1][j]?'iguales':'distintos'}</span>`).join('')};
+  const dm=()=>{$('m24').innerHTML=mesa.map(i=>`<div class="card${mark.includes(i)?' hi':''}" role="img" aria-label="${name(i,D)}">${svg(i,D)}</div>`).join('')};
+  const nueva=()=>{mesa=shuffle(D.ids.slice()).slice(0,D.n);mark=[];const n=sets(mesa).length;$('m-s').textContent=n?`En esta mesa hay ${n===1?'un set. ¿Lo ves?':n+' sets. ¿Los ves?'}`:'En esta mesa no hay ningún set.';$('m-f').disabled=!n;dm()};
+  $('s-at').onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;const k=c.dataset.c,[q,j]=k.split(',').map(Number);
+    do{const v=V(q?b:a);v[j]=(v[j]+1)%3;q?b=I(v):a=I(v)}while(a===b);dr();$('s-at').querySelector(`[data-c="${k}"]`).focus()};
+  $('s-r').onclick=()=>{a=R(729);do b=R(729);while(a===b);dr()};
+  $('s-1').onclick=()=>{a=0;b=I([1,0,1,0,1,0]);dr()};
+  $('s-2').onclick=()=>{a=I([0,0,1,0,0,0]);b=I([0,1,1,1,0,1]);dr()};
+  let n=0;$('m-f').onclick=()=>{const s=sets(mesa);mark=s[n++%s.length];dm()};
+  $('m-n').onclick=nueva;$('s-back').onclick=()=>{location.hash=''};
+  $('s-1').click();nueva()}
 addEventListener('hashchange',()=>location.reload());
 }
 </script>

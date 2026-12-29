@@ -225,6 +225,7 @@ body.play #table{gap:6px}
 <li>Si crees que no hay ninguno, pulsa «No hay set». Si aciertas ganas 1 punto y se abren más cartas.</li>
 <li>En «Ajustes», cada persona elige cómo ver las cartas: con los símbolos clásicos, con los nuevos o solo como coordenadas. La mesa es la misma, así que se puede cambiar en plena partida y cada cual ver la suya.</li>
 <li><b>Carta oculta.</b> Si activas esta opción, se aparta una carta al azar antes de empezar y nadie la ve. Al final sobran algunas cartas sin sets, y cada persona tiene un intento para deducir la que falta. Se puede porque cada valor aparece la misma cantidad de veces en el mazo, y quitar un set no altera la cuenta módulo 3: asignando 0, 1 y 2 a los valores, cada atributo debe sumar 0 entre las que sobran y la oculta.</li>
+<li>Los navegadores se conectan directamente si la red lo permite, y entonces cada uno conoce la dirección IP del otro. Si no, las jugadas y los nombres pasan cifrados por servidores públicos de mensajes, que ven las direcciones IP, pero no el contenido.</li>
 <li>Quien crea la sala debe mantener la página abierta. Si sales un momento, por ejemplo para enviar el enlace, al volver se reconecta sola.</li>
 </ul>
 <div style="text-align:right;margin-top:18px"><button class="btn" id="close">Entendido</button></div>
@@ -373,6 +374,68 @@ function push(){
 }
 function play(m){m.v=S.v;if(me===0)act(0,m);else if(conn?.open)conn.send(m)}
 
+// ---- relevo: cuando la red impide la conexión directa, los mensajes pasan por servidores MQTT públicos ----
+// Van cifrados (AES-GCM) con una clave que sale del código de la sala. Ese código viaja tras el # del enlace, que no se envía a ningún servidor.
+const RELEVOS=window.SET_RELEVOS||['wss://mqtt.eclipseprojects.io:443/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const enc=new TextEncoder(),dec=new TextDecoder();
+const unir=l=>{const o=new Uint8Array(l.reduce((n,x)=>n+x.length,0));let i=0;for(const x of l){o.set(x,i);i+=x.length}return o};
+const cad=t=>{const b=enc.encode(t);return unir([[b.length>>8,b.length&255],b])};
+const paq=(tipo,cuerpo)=>{const l=[];let n=cuerpo.length;do{let d=n%128;n=n>>7;l.push(n?d|128:d)}while(n);return unir([[tipo],l,cuerpo])};
+function mqtt(url,tema,alLlegar,alCambiar){ // cliente MQTT 3.1.1 mínimo, calidad de servicio 0
+  let ws,buf=new Uint8Array(0),ok=false,fin=false,visto=0,espera=1500,nac=0;
+  const poner=v=>{if(ok!==v){ok=v;alCambiar()}};
+  const abrir=()=>{if(fin)return;buf=new Uint8Array(0);nac=visto=Date.now();
+    try{ws=new WebSocket(url,'mqtt')}catch(e){return}
+    const w=ws;w.binaryType='arraybuffer';
+    w.onopen=()=>w.send(paq(0x10,unir([cad('MQTT'),[4,2,0,45],cad('set'+code())])));
+    w.onmessage=e=>{if(w!==ws)return;visto=Date.now();buf=unir([buf,new Uint8Array(e.data)]);
+      for(;;){let n=0,m=1,i=1,b;do{if(i>=buf.length)return;b=buf[i++];n+=(b&127)*m;m*=128}while(b&128);
+        if(buf.length<i+n)return;const h=buf[0]>>4,c=buf.slice(i,i+n);buf=buf.slice(i+n);
+        if(h===2){if(c[1])w.close();else w.send(paq(0x82,unir([[0,1],cad(tema),[0]])))}
+        else if(h===9){if(c[2]<128){espera=1500;poner(true)}}
+        else if(h===3){const k=c[0]*256+c[1];alLlegar(c.slice(2+k))}}};
+    w.onclose=()=>{if(w!==ws)return;ws=null;poner(false);if(!fin){setTimeout(()=>{if(!ws)abrir()},espera);espera=Math.min(espera*1.7,20000)}}};
+  const reloj=setInterval(()=>{const n=Date.now();
+    if(ws&&(n-visto>40000||!ok&&n-nac>12000)){const w=ws;ws=null;poner(false);try{w.close()}catch(e){}abrir()}
+    else if(ok&&n-visto>12000)try{ws.send(new Uint8Array([0xC0,0]))}catch(e){}},5000);
+  abrir();
+  return {get ok(){return ok},pub(t,d){if(ok&&ws.readyState===1)ws.send(paq(0x30,unir([cad(t),d])))},
+    renovar(){if(!ok||Date.now()-visto>15000){const w=ws;ws=null;poner(false);try{w?.close()}catch(e){}espera=1500;abrir()}},
+    cerrar(){fin=true;clearInterval(reloj);ws?.close()}}}
+let rele=null;
+async function relevo(anfitrion,alConectar){ // conexiones virtuales con la misma interfaz que las de PeerJS
+  const sha=async t=>new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode(t)));
+  const base='juego-set/'+[...await sha('tema:'+room)].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('');
+  const clave=await crypto.subtle.importKey('raw',await sha('clave:'+room),'AES-GCM',false,['encrypt','decrypt']);
+  const yo=anfitrion?'h':code(),cs=new Map(),vistos=new Set();
+  const emitir=async(a,o)=>{const iv=crypto.getRandomValues(new Uint8Array(12));
+    const d=unir([iv,new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},clave,enc.encode(JSON.stringify({...o,de:yo,a,id:code()}))))]);
+    for(const b of bs)b.pub(base+'/'+a,d)};
+  function virtual(con){const ev={};let sale=0,entra=0,cola=new Map(),reloj=null;
+    const c={open:false,relevo:true,con,on(k,f){ev[k]=f},avisa(k,x){ev[k]?.(x)},
+      send(m){if(c.open)emitir(con,{k:'m',n:sale++,s:c.s,m})},
+      close(){if(c.cerrada)return;const a=c.open;c.open=false;c.cerrada=true;clearInterval(c.syn);cs.delete(con);if(a){emitir(con,{k:'fin',s:c.s});c.avisa('close')}},
+      llega(n,m){if(n<entra)return;cola.set(n,m);const pasar=()=>{while(cola.has(entra)){const x=cola.get(entra);cola.delete(entra++);c.avisa('data',x)}};pasar();
+        clearTimeout(reloj);if(cola.size)reloj=setTimeout(()=>{entra=Math.min(...cola.keys());pasar()},900)}};
+    return c}
+  const recibir=async d=>{let o;try{o=JSON.parse(dec.decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:d.slice(0,12)},clave,d.slice(12))))}catch(e){return}
+    if(o.a!==yo||vistos.has(o.id))return;vistos.add(o.id);if(vistos.size>4000)vistos.delete(vistos.values().next().value);
+    let c=cs.get(o.de);
+    if(o.k==='syn'&&anfitrion){
+      if(c&&c.s!==o.s){c.close();c=null}
+      if(!c){c=virtual(o.de);c.s=o.s;c.open=true;cs.set(o.de,c);alConectar(c)}
+      emitir(o.de,{k:'ack',s:o.s});return}
+    if(!c||c.s!==o.s)return;
+    if(o.k==='ack'&&!c.open){c.open=true;clearInterval(c.syn);c.avisa('open')}
+    else if(o.k==='m')c.llega(o.n,o.m);
+    else if(o.k==='fin'&&c.open){c.open=false;c.cerrada=true;cs.delete(o.de);c.avisa('close')}};
+  let orden=Promise.resolve();
+  const bs=RELEVOS.map(u=>mqtt(u,base+'/'+yo,d=>{orden=orden.then(()=>recibir(d))},()=>{if(anfitrion)status()}));
+  return {get ok(){return bs.filter(b=>b.ok).length},renovar(){bs.forEach(b=>b.renovar())},cerrar(){bs.forEach(b=>b.cerrar())},
+    llamar(){const c=virtual('h');cs.get('h')?.close();cs.set('h',c);c.s=code();const t=()=>emitir('h',{k:'syn',s:c.s});c.syn=setInterval(t,1500);t();return c}}}
+async function abrirRelevo(anfitrion,f){if(rele){rele.renovar?.();return}
+  rele={ok:0};try{rele=await relevo(anfitrion,f)}catch(e){rele=null}}
+
 // ---- conexión ----
 const link=()=>location.href.split('#')[0]+'#sala='+room;
 const ID=()=>'set-l3-'+room;
@@ -383,17 +446,17 @@ function mkPeer(id,open){
   p.on('disconnected',()=>setTimeout(()=>{if(p===peer&&!p.destroyed&&p.disconnected)p.reconnect()},1500));
   p.on('error',e=>{if(p!==peer)return;
     if(e.type==='browser-incompatible')net('Este navegador no permite conexiones directas. Prueba con otro.');
-    else if(me&&e.type==='peer-unavailable')net('La sala no responde. Quien te invitó debe tener su página abierta. Reintentando…');
-    else if(me?!conn?.open:true)net(e.type==='unavailable-id'?'Recuperando la sala…':'Sin conexión con el servidor de salas. Reintentando…');
+    else if(me&&e.type==='peer-unavailable'){}
+    else if(me?!conn?.open&&!rele?.ok:!rele?.ok&&P.filter(here).length<2)net(e.type==='unavailable-id'?'Recuperando la sala…':'Sin conexión con el servidor de salas. Reintentando…');
     if(p.destroyed||e.type==='unavailable-id')setTimeout(()=>{if(p===peer)me===0?host():join()},4000);
   });
   return p}
 function status(){const n=P.filter(p=>here(p)&&!p.bot).length-1;
-  if(peer?.open||n)net(n?`${n===1?'1 persona conectada':n+' personas conectadas'} contigo`:'Sala abierta. Esperando a que alguien entre.',true)}
+  if(!peer?.open&&!rele?.ok&&!n)net('Preparando la sala…');else net(n?`${n===1?'1 persona conectada':n+' personas conectadas'} contigo`:`Sala abierta. Esperando a que alguien entre. Relevos listos: ${rele?.ok||0} de ${RELEVOS.length}.`,true)}
 function host(){
   net('Preparando la sala…');
-  mkPeer(ID(),()=>{$('copy').disabled=false;status()});
-  peer.on('connection',c=>{
+  mkPeer(ID(),()=>{status()});
+  const atender=c=>{
     c.on('data',m=>{
       if(!m||typeof m!=='object')return;
       let p=P.find(p=>p.conn===c);
@@ -406,22 +469,36 @@ function host(){
         p.conn=c;p.heard=Date.now();
         const base=clean(m.name)||'Invitado';let n=base,q=2;while(P.some(x=>x!==p&&x.name===n))n=base+' '+q++;p.name=n;
         push();status();
-      }else if(p){p.heard=Date.now();if(m.t!=='ping')act(P.indexOf(p),m)}
+      }else if(p){p.heard=Date.now();if(m.t!=='ping')act(P.indexOf(p),m);else if(G&&m.e!=null&&m.e!==G.e)push()}
     });
     c.on('close',()=>gone(P.find(p=>p.conn===c)));
-  })}
+  };
+  peer.on('connection',atender);abrirRelevo(true,atender)}
 function gone(p){if(!p)return;p.conn=null;if(!G)P=P.filter(x=>x!==p);allTried();push();status()}
+let intento=0,desde=0;
 function join(){
-  net('Conectando…');
-  mkPeer(null,()=>dial())}
-function dial(){
-  if(stop||!peer||peer.destroyed||peer.disconnected)return;
-  const old=conn,c=conn=peer.connect(ID(),{reliable:true});if(old)old.close();heard=Date.now();
-  c.on('open',()=>{heard=Date.now();c.send({t:'hi',name:myName,token})});
-  c.on('data',m=>{if(c!==conn||!m)return;heard=Date.now();
-    if(m.t==='full'||m.t==='moved'){stop=true;net(m.t==='full'?'La sala está llena.':'Abriste la sala en otra pestaña. Esta quedó detenida.');$('go').disabled=false}
-    if(m.t==='state'&&valid(m.s,m.me)){me=m.me;m.s.names=m.s.names.map(clean);net(`Conectado a la sala de ${m.s.names[0]}`,true);take(m.s)}});
-  c.on('close',()=>{if(c===conn)lost()})}
+  net('Buscando la sala…');desde=Date.now();abrirRelevo(false);
+  mkPeer(null,()=>dial());dial()}
+function dial(){ // primero la vía directa; si en 3 segundos no abre, también el relevo. Gana la primera que conecte.
+  if(stop)return;
+  const old=conn,yo=++intento;conn=null;heard=Date.now();if(old)old.close();
+  const cand=[],vivo=()=>yo===intento&&!conn;
+  const probar=c=>{cand.push(c);
+    c.on('open',()=>{if(!vivo()){c.close();return}
+      conn=c;heard=Date.now();for(const x of cand)if(x!==c)x.close();
+      c.send({t:'hi',name:myName,token})});
+    c.on('data',m=>{if(c!==conn||!m)return;heard=Date.now();
+      if(m.t==='full'||m.t==='moved'){stop=true;net(m.t==='full'?'La sala está llena.':'Abriste la sala en otra pestaña. Esta quedó detenida.');$('go').disabled=false}
+      if(m.t==='state'&&valid(m.s,m.me)){me=m.me;desde=0;m.s.names=m.s.names.map(clean);net(`Conectado a la sala de ${m.s.names[0]}`,true);take(m.s)}});
+    c.on('close',()=>{if(c===conn)lost()})};
+  if(peer?.open)probar(peer.connect(ID(),{reliable:true}));
+  const rel=()=>{if(!vivo())return;if(rele?.llamar)probar(rele.llamar());else setTimeout(rel,500)};
+  setTimeout(rel,peer?.open?3000:1500);
+  setTimeout(()=>{ // si tras 14 segundos no hay sala, soltar los intentos y decir en qué paso quedó
+    if(yo!==intento||conn)return;intento++;for(const x of cand)x.close();
+    net(rele?.ok||peer?.open?'Hay internet, pero la sala no responde. Quien te invitó debe tener abierta su página del juego y, si la abrió hace rato, recargarla. Sigo intentando… (relevos: '+(rele?.ok||0)+')':'No logro salir a internet desde esta red. Prueba con datos móviles u otra red wifi. Sigo intentando…');
+    setTimeout(()=>{if(!conn&&yo+1===intento)dial()},1000)},14000);
+}
 function valid(s,k){const ok=a=>Array.isArray(a)&&a.every(i=>Number.isInteger(i)&&i>=0&&i<729),n=s?.names?.length;
   if(!Array.isArray(s?.names)||n<2||n>99||!Number.isInteger(k)||k<1||k>=n||![s.on,s.sc,s.tried].every(a=>Array.isArray(a)&&a.length===n)||!s.sc.every(Number.isInteger))return false;
   if(s.phase==='lobby')return true;
@@ -434,13 +511,13 @@ setInterval(()=>{ // latido y reconexión
   if(now-beat>7000){heard=now;for(const p of P)p.heard=now} // la página estuvo dormida: dar tiempo a los demás
   beat=now;
   if(me===0&&P.length){for(const p of P.slice(1))if(p.conn){if(p.conn.open&&now-p.heard<12000)p.conn.send({t:'ping'});else if(now-p.heard>=12000){const c=p.conn;gone(p);c.close()}}}
-  else if(me&&!stop){if(conn?.open&&now-heard<12000)conn.send({t:'ping'});else if(now-heard>9000){lost();dial()}}
+  else if(me&&!stop){if(conn?.open&&now-heard<12000)conn.send({t:'ping',e:S?.e});else if(conn&&(!conn.open||now-heard>=12000)&&now-heard>4000){lost();dial()}}
 },3000);
 let hidAt=0,lock=null;
 const awake=async()=>{try{if(document.body.classList.contains('play')&&!document.hidden&&(!lock||lock.released))lock=await navigator.wakeLock?.request('screen')}catch(e){}};
 document.addEventListener('visibilitychange',()=>{ // volver desde otra aplicación, por ejemplo tras enviar el enlace
   if(document.hidden){hidAt=Date.now();return}
-  awake();if(!peer||stop)return;const long=Date.now()-hidAt>20000;
+  awake();if(!peer||stop)return;rele?.renovar?.();const long=Date.now()-hidAt>20000;
   if(me===0){if(P.some((p,i)=>i&&p.conn?.open)?false:long||peer.disconnected)host()}
   else if(long||!conn?.open)join();
 });
@@ -557,7 +634,7 @@ if(navigator.share){$('share').hidden=false;$('share').className='btn';$('w-r').
 $('help').onclick=()=>$('dlg').showModal();$('close').onclick=()=>$('dlg').close();
 
 // ---- entrada ----
-function waitRoom(){$('opts').append($('l-pace'));document.querySelector('#o-deck [value=n6]')?.remove();$('begin').before($('opts'));$('l-new').hidden=true;$('l-wait').hidden=false;$('link').value=link();$('copy').disabled=true;host()}
+function waitRoom(){$('opts').append($('l-pace'));document.querySelector('#o-deck [value=n6]')?.remove();$('begin').before($('opts'));$('l-new').hidden=true;$('l-wait').hidden=false;$('link').value=link();host()}
 $('nm').value=clean(loc.get('nombre'));
 const inv=/^#sala=([a-z0-9]{12})$/.exec(location.hash)?.[1],saved=ses.get('sala'),seis=location.hash==='#seis';
 const solo=()=>{document.querySelector('#o-deck [value=n6]')?.remove();room=ROBOT;net('Partida contra el robot',true)};

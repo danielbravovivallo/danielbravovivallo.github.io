@@ -23,3 +23,13 @@ Juegan tres personas entre sí, dos contra un drone o una contra dos drones. Cad
 Crea una sala y envía el enlace para jugar a distancia, desde el computador o el celular. También se puede jugar en un solo aparato.
 
 [Jugar S3 en línea](juegos/s3/index.html){.btn .btn-primary}
+
+## Torres de Hanoi
+
+![](images/juego-hanoi.svg){.db-figure fig-alt="Tres estacas con tres discos, el mayor en la primera y los otros dos en la tercera, junto al triángulo que forman las 27 posiciones posibles"}
+
+Hay que llevar la torre de una estaca a otra, moviendo un disco a la vez y sin poner nunca uno sobre otro menor. Con tres estacas y $n$ discos bastan $2^n - 1$ movidas.
+
+En los ajustes se puede cambiar el número de estacas, repetir discos o probar otras reglas. También se puede ver el mapa de todas las posiciones, que con tres estacas es un triángulo de Sierpinski, y doblarlo hasta formar un cubo en $\mathbb{F}_3^n$.
+
+[Jugar Torres de Hanoi](juegos/hanoi/index.html){.btn .btn-primary}

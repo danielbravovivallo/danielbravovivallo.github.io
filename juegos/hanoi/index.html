@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Torres de Hanoi</title>
+<meta name="description" content="Torres de Hanoi para jugar en el navegador, con más estacas, discos repetidos, otras reglas y el mapa de todos los estados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#000000);--surf:light-dark(#f4f4f6,#111114);--rule:light-dark(#d9d9de,#2c2c33);
+--ink:light-dark(#000000,#ffffff);--muted:light-dark(#595959,#a8a8b0);--edge:light-dark(#b4b4c0,#4a4a56);
+--azul:light-dark(#0000ff,#7d8cff);--azul-deep:light-dark(#0000b3,#a9b3ff);--tint:light-dark(#e6e6ff,#14143a);
+--verde:light-dark(#008000,#3ccf5a);--rojo:#ff0000;--on:light-dark(#ffffff,#000000);
+--display:Fraunces,Georgia,"Times New Roman",serif;--sans:"Source Sans 3","Source Sans Pro",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--sans);overflow-x:clip}
+h1,h2{font-family:var(--display);font-weight:600;margin:0;line-height:1.05}
+h2{font-size:23px;font-weight:500}
+p{margin:0}
+button,select,input{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:24px 20px 48px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;padding-bottom:18px}
+h1{font-size:clamp(34px,5vw,48px)}
+.btn{min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--azul);background:var(--azul);color:var(--on);font-weight:600;cursor:pointer}
+.btn:hover{background:var(--azul-deep);border-color:var(--azul-deep)}
+.btn.ghost{background:transparent;color:var(--azul)}.btn.ghost:hover{background:var(--tint)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.conf{display:grid;grid-template-columns:2fr 2fr repeat(4,minmax(0,1.3fr));gap:12px;padding:16px 0;border-block:1px solid var(--rule)}
+.conf label{display:grid;gap:4px;font-size:15px;color:var(--muted);align-content:end}
+select,.conf input{width:100%;min-height:44px;font-size:16px;padding:4px 10px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;min-height:40px;cursor:pointer}
+.chk input{width:20px;height:20px;flex:none;accent-color:var(--azul)}
+.err{color:var(--ink);background:var(--tint);border-radius:4px;padding:10px 14px;margin-top:12px;font-size:16px}
+.err:empty{display:none}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px}
+.pane{border:1px solid var(--rule);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.pane.b{background:var(--surf)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;min-height:44px}
+.board{position:relative;height:310px;border-bottom:4px solid var(--ink)}
+.peg{position:absolute;top:0;bottom:0;border:0;background:none;padding:0;cursor:pointer;border-radius:4px 4px 0 0}
+.peg::before{content:"";position:absolute;left:50%;top:44px;bottom:0;width:6px;margin-left:-3px;background:var(--edge);border-radius:3px 3px 0 0}
+.peg b{position:absolute;top:6px;left:0;right:0;font:500 22px/1 var(--display)}
+.peg b i{display:inline-block;width:10px;height:10px;margin-left:9px;transform:rotate(45deg) translate(-2px,-2px);background:var(--verde)}.peg.ok{background:var(--tint)}.peg.ok::before{background:var(--azul)}
+.disc{position:absolute;transform:translateX(-50%);border-radius:999px;background:var(--azul);color:var(--on);display:grid;place-items:center;font-weight:600;font-size:15px;line-height:1;pointer-events:none;border:1px solid var(--surf);transition:left var(--v,.2s),bottom var(--v,.2s)}
+.disc.alt{background:var(--ink)}
+.disc.up{background:var(--rojo);color:#000}
+.code{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px;margin:0;border-bottom:1px solid var(--rule)}
+.code dt,.code dd{margin:0;padding:7px 0;border-top:1px solid var(--rule);line-height:1.25}.code dt{font-size:15px}.code small{display:block;font-size:13px;color:var(--muted)}
+.code dt:first-child,.code dt:first-child+dd{border-top:0}
+.code dd{font:600 20px/1.3 var(--display);overflow-wrap:anywhere;align-self:stretch}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mv{min-height:44px;padding:4px 12px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);cursor:pointer;font-size:15px}
+.mv:hover,.mv.hi{border-color:var(--azul);background:var(--tint)}
+.mv.best{border-color:var(--verde);color:var(--verde);font-weight:600}
+.row select{width:auto}
+.mapbox{position:relative;min-height:430px;flex:1}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.zoom{display:flex;gap:6px}.zoom button{width:44px;height:44px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);cursor:pointer;font-size:20px;line-height:1}
+.tip{position:absolute;pointer-events:none;background:var(--bg);border:1px solid var(--ink);border-radius:4px;padding:8px 10px;font-size:14px;line-height:1.35;width:176px}
+.mini{display:flex;gap:6px;height:56px;align-items:end;border-bottom:2px solid var(--ink);margin-bottom:6px}
+.mini div{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px}
+.mini i{height:4px;background:var(--azul);border-radius:2px}
+.key{display:flex;flex-wrap:wrap;gap:0 18px}
+.key .chk span:not(.p)::before{content:"";display:inline-block;width:18px;height:4px;margin-right:6px;vertical-align:middle;background:var(--c)}
+.cu[hidden],#vista[hidden]{display:none}.maps{display:flex;gap:16px;flex:1}.fold select{width:auto}.fold{flex-wrap:wrap;display:flex;gap:12px;align-items:center}.fold label{flex:1 1 120px;display:grid;font-size:15px;color:var(--muted)}#frange{width:100%;height:28px;accent-color:var(--azul)}#fnote{min-height:5.6em}figure{margin:0;flex:1;display:flex;flex-direction:column;gap:8px}figcaption{display:flex;justify-content:space-between;align-items:center;font:500 19px/1.1 var(--display)}.main.two,.main.two .maps{align-items:start}.main.two figure{width:100%}figcaption b{font-weight:500}figcaption sup,figcaption sub{font-size:12px}
+@media(min-width:861px){.main.two{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}}
+@media(max-width:1100px){.main.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.maps{flex-direction:column}}.top select{width:auto}.mv small{font-size:13px;color:var(--muted)}
+.note{font-size:15px;color:var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-block:1px solid var(--rule);margin-top:24px}
+.figs div{padding:14px 12px}.figs div+div{border-left:1px solid var(--rule)}
+.figs b{display:block;font:600 clamp(26px,3.4vw,40px)/1.1 var(--display);overflow-wrap:anywhere}
+.figs span{font-size:15px;color:var(--muted);line-height:1.25;display:block}
+.low{display:grid;grid-template-columns:3fr 2fr;gap:24px 48px;margin-top:24px}
+.low h2{margin-bottom:10px}.low p+p{margin-top:8px}
+.f{font:500 21px/1.35 var(--display);overflow-wrap:anywhere}
+#log{max-height:170px;overflow:auto;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 10px;align-content:start}
+dialog{max-width:620px;width:calc(100% - 32px);border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);padding:28px}
+dialog::backdrop{background:#0008}dialog p,dialog ul{margin:12px 0}dialog li{margin:6px 0}
+@media(max-width:1000px){.conf{grid-template-columns:repeat(4,minmax(0,1fr))}.conf .w{grid-column:span 2}}
+@media(max-width:860px){.main,.low{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.conf{grid-template-columns:1fr 1fr}.figs{grid-template-columns:1fr 1fr}.figs div{border:0!important}.board{height:270px}.mapbox{min-height:350px}.pane{padding:14px}}
+@media(prefers-reduced-motion:reduce){.disc{transition:none}}
+/* sitio */
+[hidden]{display:none!important}
+.wrap{padding:14px max(20px,env(safe-area-inset-right)) 32px max(20px,env(safe-area-inset-left))}
+header{align-items:center;padding-bottom:10px;border-bottom:1px solid var(--rule)}h1{font-size:30px}
+nav{display:flex;gap:8px}.btn[aria-pressed=true]{background:var(--tint)}
+.sitio{display:inline-flex;align-items:center;min-height:44px;font-size:16px;font-weight:600;color:var(--azul);text-decoration:none}.sitio:hover{text-decoration:underline}
+button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.main{margin-top:16px}body:not(.mapa) .main{grid-template-columns:minmax(0,900px);justify-content:center}
+body:not(.mapa) #pmap,body:not(.mapa) #moves,body:not(.codigos) .cod,body:not(.detalles) .det{display:none}
+.board{height:clamp(270px,calc(100dvh - 330px),480px)}.mapa .board{height:310px}
+.peg{touch-action:none}.disc{font-size:16px}.disc.drag{transition:none;z-index:2}
+.cuenta{display:flex;gap:6px 24px;flex-wrap:wrap;color:var(--muted)}.cuenta b{font:600 24px/1.1 var(--display);color:var(--ink);margin-right:4px}
+#msg{min-height:1.1em}#msg.no{color:light-dark(#c00000,#ff7a7a)}
+.nv{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;border:1px solid var(--azul);background:var(--tint);border-radius:10px;padding:8px 14px;margin-top:10px}
+dialog h3{font:500 20px/1.1 var(--display);margin:22px 0 10px}.ops{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ops label:not(.chk){display:grid;gap:4px;font-size:15px;color:var(--muted);align-content:end}.ops select,.ops input[type=text]{width:100%;min-height:46px;font-size:16px;padding:4px 10px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.ops .todo{grid-column:1/-1}dialog .err{margin:12px 0 0}dialog .row{margin-top:20px}
+.vis{display:grid;gap:2px}.vis .chk{align-items:start;padding:6px 0;font-size:16px;line-height:1.35}.vis small{display:block;color:var(--muted);font-size:14px}
+@media(max-width:600px){.wrap{padding:4px 12px 16px}h1{font-size:23px}header{flex-wrap:nowrap;padding-bottom:6px;gap:6px}nav{gap:6px}header .btn{min-height:44px;padding:4px 12px;font-size:15px}.main{margin-top:10px}.board{height:clamp(240px,calc(100dvh - 360px),420px)}.mapa .board{height:240px}dialog{padding:20px}.pane .btn{padding:8px 14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="sitio" href="../../juegos.html">‹ Juegos en danielbravo.cl</a>
+<header><h1>Torres de Hanoi</h1><nav><button class="btn ghost" id="bmap" aria-pressed="false">Mapa</button><button class="btn ghost" id="set">Ajustes</button><button class="btn ghost" id="help">Ayuda</button></nav></header>
+<div id="nv" class="nv" role="status" hidden><span>Hay una versión nueva de esta página.</span><button class="btn" id="nv-b">Actualizar</button></div>
+<main>
+<div class="main" id="main">
+<section class="pane b" aria-label="Tablero">
+<div class="top"><h2 id="msg" aria-live="polite"></h2><p class="cuenta"><span><b id="k-n"></b>movidas</span><span><b id="k-o"></b>en el óptimo</span></p></div>
+<div class="board" id="board"></div>
+<div class="row" id="moves" aria-label="Movidas posibles"></div>
+<div class="cod"><dl class="code"><dt>Topes <small>disco superior de cada estaca</small></dt><dd id="c-top"></dd>
+<dt>Estaca de cada disco <small id="c-ah"></small></dt><dd id="c-addr"></dd>
+<dt>Suma por estaca <small id="c-sh"></small></dt><dd id="c-sum"></dd></dl>
+<p class="note" id="c-note"></p>
+</div>
+<div class="row" style="margin-top:auto">
+<button class="btn" id="mas" hidden>Con un disco más</button><button class="btn ghost" id="undo">Deshacer</button><button class="btn ghost" id="reset">Reiniciar</button><button class="btn ghost" id="step">Pista</button><button class="btn ghost" id="solve" hidden>Detener</button>
+</div>
+</section>
+<section class="pane" id="pmap" aria-label="Mapa de estados">
+<div class="top"><h2>Mapa de estados</h2><button class="btn ghost" id="vista">Volver al cubo (3 discos)</button></div>
+<div class="maps"><figure class="fig"><figcaption><b id="gname">Grafo</b><span class="zoom"><button data-z="0" aria-label="Alejar">−</button><button data-z="1" aria-label="Acercar">+</button><button data-z="2" aria-label="Ver todo">◇</button></span></figcaption>
+<div class="mapbox"><canvas id="map" role="img" aria-label="Grafo de estados del juego"></canvas><div class="tip" hidden></div></div></figure>
+<figure class="fig cu"><figcaption><b id="cname"></b><span class="zoom"><button data-z="0" aria-label="Alejar">−</button><button data-z="1" aria-label="Acercar">+</button><button data-z="2" aria-label="Ver todo">◇</button></span></figcaption>
+<div class="mapbox"><canvas id="cube" role="img" aria-label="Los 27 estados como celdas de un cubo 3 por 3 por 3"></canvas><div class="tip" hidden></div></div>
+<div class="fold"><select id="mode" aria-label="Qué mostrar"><option value="fold">Doblado</option><option value="cov">Cubrimiento</option></select><button class="btn" id="fgo">Desdoblar</button><label><span id="flab">Etapa</span><input type="range" id="frange" min="0" max="3" step="0.01" value="3" list="fticks"></label><datalist id="fticks"></datalist></div>
+<p class="note" id="fnote" aria-live="polite"></p></figure>
+</div>
+<div class="key">
+<label class="chk"><input type="checkbox" id="t-best"><span style="--c:var(--verde)">Ruta óptima</span></label>
+<label class="chk"><input type="checkbox" id="t-trail" checked><span style="--c:var(--azul)">Tu recorrido</span></label>
+<label class="chk cod"><input type="checkbox" id="t-tops"><span style="--c:var(--ink)">Mismos topes</span></label>
+<label class="chk"><input type="checkbox" id="t-dist"><span style="--c:linear-gradient(90deg,var(--azul),var(--tint))">Distancia a la meta</span></label>
+<label class="chk cu"><input type="checkbox" id="t-sep" checked><span class="p">Separar capas</span></label>
+<label class="chk cu" id="banl"><input type="checkbox" id="t-ban"><span class="p">Movidas prohibidas</span></label>
+</div>
+<p class="note" id="mapnote"></p>
+</section>
+</div>
+<section class="figs det" aria-label="Cifras">
+<div><b id="f-opt"></b><span>movidas en el óptimo</span></div>
+<div><b id="f-n"></b><span>movidas hechas</span></div>
+<div><b id="f-d"></b><span>faltan, como mínimo</span></div>
+<div><b id="f-sol"></b><span>soluciones óptimas</span></div>
+<div><b id="f-st"></b><span>estados posibles</span></div>
+</section>
+<section class="low det"><div><h2>Por qué ese óptimo</h2><p class="f" id="form"></p><p id="why"></p><p class="note" id="far"></p></div>
+<div><h2>Movidas</h2><div id="log"></div></div></section>
+</div>
+</main>
+<dialog id="aj" aria-labelledby="aj-t"><h2 id="aj-t">Ajustes</h2>
+<h3>El juego</h3>
+<div class="ops">
+<label>Discos<select id="nd"></select></label>
+<label>Estacas<select id="pegs"><option>3</option><option>4</option><option>5</option></select></label>
+<label>Movimiento<select id="rule"><option value="free">Libre</option><option value="line">Solo entre vecinas</option><option value="cycle">Cíclico A→B→C</option></select></label>
+<label>Meta<select id="goal"></select></label>
+<label>Inicio<select id="ini"><option value="t">Torre en A</option><option value="r">Al azar</option></select></label>
+<label>Discos iguales<select id="lab"><option value="0">Indistinguibles</option><option value="1">Con etiqueta</option></select></label>
+<label>Tamaños repetidos<select id="preset"></select></label>
+<label>O escribe los tamaños<input type="text" id="discs" autocomplete="off" inputmode="text"></label>
+</div>
+<p class="err" id="err" role="alert"></p>
+<h3>Qué mostrar</h3>
+<div class="vis">
+<label class="chk"><input type="checkbox" id="v-mapa"><span>Mapa de estados<small>Todas las posiciones posibles y las movidas que las unen.</small></span></label>
+<label class="chk"><input type="checkbox" id="v-cubo"><span>Cubo y cubrimiento<small>El mapa doblado en F₃ⁿ. Con 3 estacas y de 2 a 6 discos distintos.</small></span></label>
+<label class="chk"><input type="checkbox" id="v-codigos"><span>Códigos de cada posición<small>Tres maneras de escribirla con números.</small></span></label>
+<label class="chk"><input type="checkbox" id="v-detalles"><span>Detalles<small>De dónde sale el óptimo y la lista de movidas.</small></span></label>
+<label class="chk"><input type="checkbox" id="zero" checked><span>Numerar los discos desde 0</span></label>
+</div>
+<div class="ops" style="margin-top:12px"><label>Velocidad de la animación<select id="speed"><option value="700">Lenta</option><option value="280" selected>Normal</option><option value="60">Rápida</option></select></label></div>
+<div class="row"><button class="btn" id="aj-x">Listo</button><button class="btn ghost" id="sol">Ver la solución</button><button class="btn ghost" id="cla">Volver a la clásica</button></div>
+</dialog>
+<dialog id="dlg" aria-labelledby="dlg-t"><h2 id="dlg-t">Cómo se juega</h2>
+<p>Lleva la torre completa a la estaca de la meta, marcada con un rombo verde. Se mueve un disco a la vez, el de arriba, y nunca puede quedar sobre uno menor.</p>
+<p>Arrastra el disco, o toca su estaca y luego la de destino. Con 3 estacas y <i>n</i> discos distintos bastan 2<sup><i>n</i></sup> − 1 movidas, y no se puede en menos.</p>
+<h3>Para explorar</h3>
+<ul><li><b>Ajustes.</b> Cambia los discos, las estacas y la regla. Si hay discos iguales, uno puede ir sobre otro. El óptimo se recalcula recorriendo todas las posiciones; es exacto.</li>
+<li><b>Mapa.</b> Cada punto es una posición y cada línea, una movida. Con 3 estacas y discos distintos aparece un triángulo de Sierpinski. Toca un punto y los discos viajan hasta él por el camino más corto.</li>
+<li><b>Cubo.</b> Cada posición es un vector (x<sub>0</sub>, …, x<sub>n−1</sub>) de F<sub>3</sub><sup>n</sup>, donde x<sub>i</sub> es la estaca del disco i. La animación dobla el Sierpinski hasta formar el cubo, sin cortar ninguna línea.</li>
+<li><b>Cubrimiento.</b> Olvidar el disco mayor lleva el mapa de n discos al de n − 1, tres posiciones sobre cada una.</li></ul>
+<div class="row"><button class="btn" id="close">Entendido</button></div></dialog>
+<script id="engine">
+// ---- motor: clase 0 = tamaño menor. Estado = número en base mixta, una cifra por tamaño ----
+const comb=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return Math.round(r)};
+const fact=n=>n<2?1:n*fact(n-1);
+const LC={};
+// configuraciones de m discos iguales en p estacas; cada una es una lista de pilas (de abajo hacia arriba)
+function local(m,p,lab){
+  const key=[m,p,lab].join();if(LC[key])return LC[key];
+  const st=[],ix=new Map(),add=s=>{const k=s.map(x=>x.join('.')).join('|');let i=ix.get(k);if(i===undefined){i=st.length;ix.set(k,i);st.push(s)}return i};
+  add(Array.from({length:p},(_,q)=>q?[]:Array.from({length:m},(_,i)=>lab?i:0)));
+  const tr=[];
+  for(let i=0;i<st.length;i++)for(let a=0;a<p;a++)for(let b=0;b<p;b++){
+    if(a===b||!st[i][a].length){tr.push(-1);continue}
+    const s=st[i].map(x=>x.slice());s[b].push(s[a].pop());tr.push(add(s));
+  }
+  const tower=q=>ix.get(Array.from({length:p},(_,r)=>r===q?Array.from({length:m},(_,i)=>lab?i:0).join('.'):'').join('|'));
+  return LC[key]={n:st.length,st,tr:Int32Array.from(tr),mask:Uint8Array.from(st.map(s=>s.reduce((v,x,q)=>v|(x.length?1<<q:0),0))),tower:Array.from({length:p},(_,q)=>tower(q))};
+}
+const countStates=(mult,p,lab)=>mult.reduce((r,m)=>r*comb(m+p-1,p-1)*(lab?fact(m):1),1);
+function makeAdj(p,rule){
+  const A=[];for(let a=0;a<p;a++)for(let b=0;b<p;b++)if(a!==b&&(rule==='free'||rule==='line'&&Math.abs(a-b)===1||rule==='cycle'&&(a+1)%p===b))A.push([a,b]);
+  return A;
+}
+function makeSpace(mult,p,rule,lab){
+  const K=mult.length,L=mult.map(m=>local(m,p,lab)),w=[];let N=1;for(const l of L){w.push(N);N*=l.n}
+  const adj=makeAdj(p,rule),rev=adj.map(([a,b])=>[b,a]);
+  const dg=new Int32Array(K),top=new Int32Array(p);
+  const load=s=>{top.fill(K);for(let c=0;c<K;c++){dg[c]=Math.floor(s/w[c])%L[c].n;const k=L[c].mask[dg[c]];for(let q=0;q<p;q++)if(top[q]===K&&k>>q&1)top[q]=c}};
+  // recorre los vecinos de s
+  const each=(s,f,A=adj)=>{load(s);const n=[];for(const [a,b] of A){const c=top[a];if(c<K&&c<=top[b])n.push(s+(L[c].tr[(dg[c]*p+a)*p+b]-dg[c])*w[c],a,b,c)}for(let i=0;i<n.length;i+=4)f(n[i],n[i+1],n[i+2],n[i+3])};
+  const tower=q=>L.reduce((s,l,c)=>s+l.tower[q]*w[c],0);
+  // distancia de cada estado a la meta y número de caminos óptimos
+  const distTo=g=>{const D=new Int32Array(N).fill(-1),C=new Float64Array(N),Q=new Int32Array(N);let h=0,t=1;Q[0]=g;D[g]=0;C[g]=1;
+    while(h<t){const u=Q[h++];each(u,v=>{if(D[v]<0){D[v]=D[u]+1;Q[t++]=v}if(D[v]===D[u]+1)C[v]+=C[u]},rev)}
+    return {D,C,max:D[Q[t-1]],last:Q[t-1],reached:t}};
+  // camino mínimo de s al primer estado que cumple ok
+  const path=(s,ok)=>{const P=new Int32Array(N).fill(-1),M=new Uint8Array(N),Q=new Int32Array(N);let h=0,t=1,e=-1;Q[0]=s;P[s]=s;
+    if(ok(s))return [];
+    while(h<t&&e<0){const u=Q[h++];each(u,(v,a,b)=>{if(P[v]<0){P[v]=u;M[v]=a*p+b;Q[t++]=v;if(e<0&&ok(v))e=v}})}
+    if(e<0)return null;const r=[];for(let v=e;v!==s;v=P[v])r.push([Math.floor(M[v]/p),M[v]%p]);return r.reverse()};
+  // pilas por estaca: [clase, etiqueta], de abajo hacia arriba
+  const stacks=s=>{const r=Array.from({length:p},()=>[]);for(let c=K-1;c>=0;c--)L[c].st[Math.floor(s/w[c])%L[c].n].forEach((x,q)=>x.forEach(l=>r[q].push([c,l])));return r};
+  // vector de topes: tamaño del disco superior de cada estaca (K si está vacía), escrito en base K+1
+  const tops=s=>{load(s);return Array.from(top)};
+  const allTops=()=>{const T=new Int32Array(N),cnt=new Int32Array((K+1)**p);let kinds=0;for(let s=0;s<N;s++){load(s);let k=0;for(let q=0;q<p;q++)k=k*(K+1)+top[q];T[s]=k;if(!cnt[k]++)kinds++}return {T,cnt,kinds}};
+  // suma por estaca: cada disco de tamaño c pesa el producto de (m_i + 1) sobre los tamaños menores; 2^c si no hay repetidos
+  const wt=[];mult.reduce((x,m)=>(wt.push(x),x*(m+1)),1);
+  const sums=s=>stacks(s).map(q=>q.reduce((x,[c])=>x+wt[c],0));
+  return {tops,allTops,sums,wt,mult,K,p,L,w,N,lab,rule,each,tower,distTo,path,stacks};
+}
+// posiciones en el mapa: el tamaño mayor elige la celda grande y cada tamaño menor la subdivide
+function layout(sp){
+  const {mult,K,p,L,w,N,lab}=sp,h=Math.sqrt(3)/2,z=Math.sqrt(2/3);
+  const V=p===3?[[-.5,h/3,0],[0,-2*h/3,0],[.5,h/3,0]]
+    :p===4?[[-.5,z/4,h/3],[0,z/4,-2*h/3],[.5,z/4,h/3],[0,-3*z/4,0]]
+    :[[-.5,.03,h/3],[0,0,-2*h/3],[.5,-.03,h/3],[.02,-z,0],[-.02,z,.03]];
+  const rho=[],gap=[],side=[];let prev=0;
+  mult.forEach((m,c)=>{const o=lab?fact(m):1;rho[c]=o>1?Math.max(.6,o/5.6)*(prev+1):0;gap[c]=prev+2*rho[c]+1;side[c]=m*gap[c]+gap[c]-1;prev=side[c]});
+  const X=new Float32Array(N),Y=new Float32Array(N),Z=new Float32Array(N);
+  const rec=(c,s,x,y,zz,d)=>{
+    if(c<0){X[s]=x;Y[s]=y;Z[s]=zz;return}
+    const seen={};
+    for(let i=0;i<L[c].n;i++){
+      const S=L[c].st[i];let u=x,v=y,t=zz,only=-1,nd=d;
+      S.forEach((q,r)=>{if(q.length){only=r;const e=V[d[r]],k=q.length*gap[c];u+=e[0]*k;v+=e[1]*k;t+=e[2]*k}});
+      if(rho[c]){const k=S.map(q=>q.length).join(),j=seen[k]=(seen[k]??-1)+1,g=2*Math.PI*j/fact(mult[c])+.3;u+=rho[c]*Math.cos(g);v+=rho[c]*Math.sin(g)}
+      if(p===3&&mult[c]===1){nd=d.slice();const [b,e]=[0,1,2].filter(q=>q!==only);nd[b]=d[e];nd[e]=d[b]}
+      rec(c-1,s+i*w[c],u,v,t,nd);
+    }};
+  rec(K-1,0,0,0,0,Array.from({length:p},(_,i)=>i));
+  return {X,Y,Z,side:side[K-1],V};
+}
+// estados como vectores de F_3^n: la coordenada x_i es la estaca del disco i. Para 2 a 6 discos distintos en 3 estacas
+const isCube=sp=>sp.p===3&&sp.K>1&&sp.K<7&&sp.N===3**sp.K;
+const coords=(sp,s)=>sp.L.map((l,c)=>l.st[Math.floor(s/sp.w[c])%l.n].findIndex(q=>q.length));
+// Doblado del Sierpinski, t de 0 a n. En la etapa j el disco n-j separa sus tres triángulos en la dirección X, Y o Z según su número módulo 3;
+// el disco 0 aplana. En el plano cada triángulo está reflejado respecto del eje de su esquina; media vuelta en el espacio deshace la reflexión.
+// Con cov solo actúa el disco mayor: quedan tres hojas alineadas y debajo se agrega la base, el Sierpinski con un disco menos.
+function foldLayout(sp,{sep,t,cov}){
+  const n=sp.K,N=sp.N,X=new Float32Array(N),Y=new Float32Array(N),Z=new Float32Array(N),h=Math.sqrt(3)/2,u=.5,D=Math.max(.9,.27*2**(n-1));
+  const V=[[-.5,h/3,0],[0,-2*h/3,0],[.5,h/3,0]],ease=v=>(v=Math.max(0,Math.min(1,v)),v*v*(3-2*v));
+  const mix=(a,b,v)=>a.map((x,i)=>x+(b[i]-x)*v),add=(a,b)=>a.map((x,i)=>x+b[i]),mul=(a,k)=>a.map(x=>x*k);
+  const turn=(v,ax,w)=>{const m=Math.hypot(ax[0],ax[1]),p=ax[0]/m,q=ax[1]/m,c=Math.cos(w),z=Math.sin(w),d=(v[0]*p+v[1]*q)*(1-c);return[v[0]*c+q*v[2]*z+p*d,v[1]*c-p*v[2]*z+q*d,v[2]*c+(p*v[1]-q*v[0])*z]};
+  const big=sep>1?[6,3.9,28]:[3.8,3.9,18];
+  // en cada etapa primero se separa (tau) y luego se gira (rho)
+  const tau=[],rho=[],gap=[];
+  for(let i=0;i<n;i++){const v=t-(n-1-i),on=!cov||i===n-1;tau[i]=on?ease(i||cov?v/.65:v):0;rho[i]=on?ease((v-.3)/.7):0;gap[i]=cov?D:i<3?(i===2?sep:1):big[i%3]}
+  const xs=[],at={};
+  for(let s=0;s<N;s++){
+    const x=xs[s]=coords(sp,s);at[x.join('')]=s;let v=[0,0,0];
+    for(let i=0;i<n;i++){
+      const e=[0,0,0];if(cov)e[2]=(x[i]-1)*D;else e[i%3]=(i%3===1?1-x[i]:x[i]-1)*gap[i];
+      if(i)v=turn(v,V[x[i]],Math.PI*(1-rho[i]));
+      v=add(v,mix(mul(V[x[i]],u*2**i),e,tau[i]));
+    }
+    [X[s],Y[s],Z[s]]=v;
+  }
+  let base=null;
+  if(cov){const M=N/3,q=foldLayout0(sp,u,V);base={X:q.X,Y:q.Y,Z:new Float32Array(M).fill(2.15*D),a:tau[n-1]}}
+  return {X,Y,Z,xs,at,V,base,tau,gap,cov,D,sep,side:1};
+}
+// dibujo plano del nivel n-1, ya alineado con las hojas
+function foldLayout0(sp,u,V){
+  const n=sp.K-1,M=sp.N/3,X=new Float32Array(M),Y=new Float32Array(M);
+  for(let s=0;s<M;s++){const x=coords(sp,s);let a=0,b=0;for(let i=0;i<n;i++){
+    if(i){const m=Math.hypot(V[x[i]][0],V[x[i]][1]),p=V[x[i]][0]/m,q=V[x[i]][1]/m,d=2*(a*p+b*q);a=d*p-a;b=d*q-b}
+    a+=V[x[i]][0]*u*2**i;b+=V[x[i]][1]*u*2**i}X[s]=a;Y[s]=b}
+  return {X,Y};
+}
+// Frame–Stewart por tamaños: apartar los j menores, mover el resto con una estaca menos y volver a montar
+function frameStewart(mult,p){
+  const memo={},F=(i,j,q)=>{if(i===j)return 0;if(j-i===1)return mult[i];if(q<3)return Infinity;const k=i+','+j+','+q;if(k in memo)return memo[k];let b=Infinity;for(let t=i+1;t<j;t++)b=Math.min(b,2*F(i,t,q)+F(t,j,q-1));return memo[k]=b};
+  return F(0,mult.length,p);
+}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),AB='ABCDE',LIMIT=1100000,MAPMAX=20000;
+const fmt=n=>n>=1e15?'≈ '+n.toExponential(1).replace('.',',').replace(/e\+(\d+)/,' × 10^$1'):n.toLocaleString('es-CL');
+const VER=1; // subir junto con version.json en cada publicación
+const clasica=n=>Array.from({length:n},(_,i)=>i+1).join(',');
+const V={mapa:0,cubo:0,codigos:0,detalles:0};let no='';
+const PRE=[['Mezcla de 8 discos','1,2,3,3,3,4,4,5'],['Torre doble','1,1,2,2,3,3,4,4'],['Pesada arriba','1,1,1,1,2,3'],['Pesada abajo','1,2,3,3,3,3'],['Todos iguales','1,1,1,1,1,1']];
+const INI={discs:clasica(4),p:3,rule:'free',lab:0,ini:'t',goal:2,start:0,from1:0};let cfg={...INI};let TP;const nm=c=>cfg.from1?vals[c]:c;
+let sp,vals,D,C,far,goal,cur,st,hist,up=-1,timer=0,queue=[],els=[],hoverMove=-1;
+let ms,cut,mD,E,trail=[],best=[];
+let fold=3,foldRaf=0,mode='fold',XS=[];const FM=()=>mode==='cov'?1:sp.K;
+const PAN=['map','cube'].map((id,i)=>{const cv=$(id);return{cv,g:cv.getContext('2d'),box:cv.parentElement,cube:i,W:0,H:0,geo:null,base:null}});let P=PAN[0];
+
+const parse=t=>t.split(/[\s,;]+/).filter(Boolean).map(Number);
+function build(c,moves){
+  const d=parse(c.discs).sort((a,b)=>a-b);
+  if(!d.length||d.length>10||d.some(x=>!Number.isInteger(x)||x<1||x>99))return $('err').textContent='Escribe entre 1 y 10 discos con tamaños enteros de 1 a 99, separados por comas.',false;
+  const v=[...new Set(d)],m=v.map(x=>d.filter(y=>y===x).length),n=countStates(m,c.p,c.lab);
+  if(n>LIMIT)return $('err').textContent=`Esa configuración tiene ${fmt(n)} estados y el límite es ${fmt(LIMIT)}. Quita un disco, una estaca o las etiquetas. Sigue activa la configuración anterior.`,false;
+  $('err').textContent='';stop();
+  c.discs=d.join(',');c.goal=Math.min(c.goal,c.p-1)||c.p-1;
+  cfg=c;vals=v;sp=makeSpace(m,c.p,c.rule,!!c.lab);goal=sp.tower(c.goal);
+  TP=sp.allTops();const r=sp.distTo(goal);D=r.D;C=r.C;far=r;
+  if(c.ini==='t')c.start=sp.tower(0);
+  else if(c.start==null||c.start>=sp.N||c.start===goal)do c.start=Math.floor(Math.random()*sp.N);while(sp.N>1&&c.start===goal);
+  cut=0;while(cut<sp.K-1&&countStates(m.slice(cut),c.p,c.lab)>MAPMAX)cut++;
+  ms=cut?makeSpace(m.slice(cut),c.p,c.rule,!!c.lab):sp;c.cube=V.cubo&&isCube(sp)?1:0;hov=-1;cancelAnimationFrame(foldRaf);foldRaf=0;if(c.cube){fold=FM();XS=Array.from({length:sp.N},(_,s)=>coords(sp,s));if(sp.K!==lastK){lastK=sp.K;$('t-sep').checked=sp.K<4}}setLay();
+  mD=cut?ms.distTo(ms.tower(c.goal)):r;
+  E=[];for(let s=0;s<ms.N;s++)ms.each(s,t=>{if(t>s||c.rule==='cycle')E.push(s,t)});
+  both(()=>P.view=home());if(cfg.cube)foldUI();
+  sync();drawDiscs0();restart();
+  for(const [a,b] of moves||[])if(!push(a,b))break;
+  render();return true;
+}
+const angle=()=>{const v=Math.min(1,fold/.65),[a,b]=mode==='cov'?[0,1.12]:$('t-sep').checked||sp.K===6?[.62,.2]:[.32,.36];return[a*v,b*v]};
+const home=()=>{const [a,b]=P.cube?angle():[.5,.35];return{z:1,x:0,y:0,a,b}};
+let lastK=3;
+const rot=()=>cfg.p>3||P.cube;
+function setLay(){both(()=>{P.geo=null;P.lay=P.cube?foldLayout(sp,{sep:$('t-sep').checked?2.1:1,t:fold,cov:mode==='cov'}):layout(ms)})}
+function sync(){
+  const nn=cfg.discs.split(',').length,cl=cfg.discs===clasica(nn);$('nd').innerHTML=(cl?'':'<option value="">A medida</option>')+Array.from({length:9},(_,i)=>`<option value="${i+2}">${i+2}</option>`).join('');$('nd').value=cl?nn:'';$('vista').hidden=!V.cubo||!!cfg.cube;$('lab').disabled=sp.mult.every(m=>m===1);$('gname').textContent=cfg.p===3&&sp.mult.every(m=>m===1)&&!(cfg.rule==='line')?'Sierpinski':'Grafo';$('main').classList.toggle('two',!!cfg.cube);document.querySelectorAll('.cu').forEach(e=>e.hidden=!cfg.cube);
+  $('discs').value=cfg.discs;$('pegs').value=cfg.p;$('rule').value=cfg.rule;$('lab').value=cfg.lab;$('ini').value=cfg.ini;$('zero').checked=!cfg.from1;
+  $('preset').innerHTML=`<option value="">${cfg.discs===clasica(cfg.discs.split(',').length)?'Ninguno':'A medida'}</option>`+PRE.map(([n,d])=>`<option value="${d}">${n}</option>`).join('');
+  $('preset').value=PRE.some(x=>x[1]===cfg.discs)?cfg.discs:'';
+  $('goal').innerHTML=Array.from({length:cfg.p-1},(_,i)=>`<option value="${i+1}">Torre en ${AB[i+1]}</option>`).join('');$('goal').value=cfg.goal;
+  $('rule').options[2].textContent='Cíclico '+AB.slice(0,cfg.p).split('').join('→')+'→A';
+}
+const proj=s=>Math.floor(s/sp.w[cut]);
+const guarda=()=>{try{localStorage.setItem('hanoi',JSON.stringify({cfg,V,moves:hist.length<5000?hist.map(x=>[x[0],x[1]]):[]}))}catch(e){}};
+function restart(){stop();cur=cfg.start;hist=[];up=-1;trail=[proj(cur)];setStacks()}
+function setStacks(){
+  const pool={};els.forEach(e=>(pool[e.k]??=[]).push(e));
+  st=sp.stacks(cur).map(q=>q.map(([c,l])=>pool[c+'.'+l].pop()));
+}
+function nexts(){const r=[];sp.each(cur,(v,a,b,c)=>r.push({v,a,b,c}));return r}
+function push(a,b,back){
+  const m=nexts().find(x=>x.a===a&&x.b===b);if(!m)return false;
+  st[b].push(st[a].pop());cur=m.v;hist.push([a,b,m.c]);trail.push(proj(cur));return true;
+}
+function undo(){
+  if(!hist.length)return;const [a,b,c]=hist.pop();trail.pop();
+  const l=sp.L[c],d=Math.floor(cur/sp.w[c])%l.n;cur+=(l.tr[(d*sp.p+b)*sp.p+a]-d)*sp.w[c];
+  st[a].push(st[b].pop());
+}
+// ---- reproducción ----
+function stop(){clearTimeout(timer);timer=0;queue=[]}
+function play(q){stop();up=-1;queue=q;tick()}
+function tick(){
+  if(!queue.length){stop();render();return}
+  timer=1;const [a,b]=queue.shift();push(a,b);render();
+  timer=setTimeout(tick,+$('speed').value);
+}
+function optimal(s){
+  const r=[],pts=[s];let u=s;
+  while(D[u]>0){let n=null;sp.each(u,(v,a,b)=>{if(!n&&D[v]===D[u]-1)n=[v,a,b]});r.push([n[1],n[2]]);u=n[0];pts.push(u)}
+  return {r,pts};
+}
+// ---- tablero ----
+const dh=n=>Math.min(38,Math.floor(($('board').clientWidth||900)*.085),Math.floor((($('board').clientHeight||310)-100)/n));
+const letra=n=>dh(n)<11?0:Math.min(16,dh(n)-2);
+function drawDiscs0(){
+  const p=cfg.p,n=sp.mult.reduce((a,b)=>a+b,0),K=sp.K;
+  let h='';for(let q=0;q<p;q++)h+=`<button class="peg" data-q="${q}" style="left:${100*q/p}%;width:${100/p}%"><b>${AB[q]}${q===cfg.goal?'<i title="Meta"></i>':''}</b></button>`;
+  els=[];sp.mult.forEach((m,c)=>{for(let l=0;l<m;l++){const id=els.length;
+    els.push({c,k:c+'.'+(cfg.lab?l:0),id});
+    const w=(K===1?.7:.3+.64*c/(K-1))*100/p;
+    h+=`<div class="disc${c%2?' alt':''}" id="d${id}" style="width:${w}%;height:${dh(n)}px;font-size:${letra(n)}px">${nm(c)}${cfg.lab&&m>1?'abcdefghij'[m-1-l]:''}</div>`}});
+  $('board').innerHTML=h;
+}
+function render(){
+  const p=cfg.p,n=els.length,hh=dh(n),ms0=+$('speed').value,mv=nexts();
+  $('board').style.setProperty('--v',Math.min(.22,ms0/1000*.8)+'s');
+  st.forEach((q,i)=>q.forEach((e,j)=>{const d=$('d'+e.id),lift=up===i&&j===q.length-1;d.style.left=100*(i+.5)/p+'%';d.style.bottom=(lift?hh*j+14:hh*j)+'px';d.classList.toggle('up',lift)}));
+  document.querySelectorAll('.peg').forEach((e,i)=>{e.classList.toggle('ok',up>=0&&mv.some(m=>m.a===up&&m.b===i));
+    e.setAttribute('aria-label',`Estaca ${AB[i]}${i===cfg.goal?', la meta':''}: ${st[i].length?'discos '+st[i].map(x=>nm(x.c)).reverse().join(', '):'vacía'}`)});
+  const done=cur===goal,showB=$('t-best').checked;
+  const mejor=D[cfg.start];$('msg').className=no?'no':'';
+  $('msg').textContent=no||(done?(hist.length===mejor?'¡Perfecto, no se puede en menos!':'¡Llegaste!'):timer?'En camino…':up>=0?`¿Dónde dejas el disco ${nm(st[up].at(-1).c)}?`:hist.length?'Mueve un disco':`Lleva la torre a ${AB[cfg.goal]}`);no='';
+  $('k-n').textContent=fmt(hist.length);$('k-o').textContent=fmt(mejor);
+  $('mas').hidden=!(done&&cfg.p===3&&cfg.ini==='t'&&cfg.discs===clasica(n)&&n<10);
+  codes();
+  $('moves').innerHTML=mv.map((m,i)=>`<button class="mv${showB&&D[m.v]===D[cur]-1?' best':''}" data-i="${i}">${nm(m.c)}: ${AB[m.a]}→${AB[m.b]}${cfg.cube?` <small>${(m.b-m.a+3)%3===1?'+':'−'}e<sub>${m.c}</sub></small>`:''}</button>`).join('');
+  $('solve').hidden=!timer;
+  $('step').disabled=!!timer||D[cur]<=0;$('undo').disabled=!!timer||!hist.length;$('reset').disabled=!hist.length;
+  $('f-opt').textContent=fmt(D[cfg.start]);$('f-n').textContent=fmt(hist.length);$('f-d').textContent=fmt(D[cur]);
+  $('f-sol').textContent=fmt(C[cfg.start]);$('f-st').textContent=fmt(sp.N);
+  $('log').innerHTML=hist.length?(hist.length>200?'<span class="note">Últimas 200:</span>':'')+hist.slice(-200).map(([a,b,c])=>`<span>${nm(c)}: ${AB[a]}→${AB[b]}</span>`).join(''):'<span class="note">Todavía no hay movidas.</span>';
+  $('log').scrollTop=1e6;
+  explain();
+  best=showB?optimal(cur).pts.map(proj):[];paint();
+  guarda();
+}
+const vec=a=>'('+a.join(', ')+')',topv=t=>vec(t.map(c=>c<sp.K?nm(c):'∅'));
+function full(S,s){const a=[];for(let c=0;c<S.K;c++){const x=addr(S,c,s);a.push(S.lab?x:x.replace(/./g,l=>AB.indexOf(l)))}return vec(a)}
+function codes(){
+  const k=TP.cnt[TP.T[cur]],one=sp.mult.every(m=>m===1);
+  $('c-top').textContent=topv(sp.tops(cur));$('c-addr').textContent=full(sp,cur);$('c-sum').textContent=vec(sp.sums(cur));
+  $('c-ah').textContent='del menor al mayor'+(sp.lab?', con su altura en el grupo':', con A = 0, B = 1…');
+  $('c-sh').textContent=one&&!cfg.from1?'el disco i pesa 2^i':'pesos '+sp.wt.join(', ')+(sp.lab?'; no ve las etiquetas':'');
+  $('c-note').textContent=(k===1?'Este vector de topes corresponde a un solo estado.':`Este vector de topes lo comparten ${fmt(k)} estados.`)+` En total hay ${fmt(TP.kinds)} vectores para ${fmt(sp.N)} estados.`;
+}
+// estacas que ocupan los discos de un tamaño; con etiqueta, en orden a, b, c...
+function addr(S,c,s){
+  const l=S.L[c],q=l.st[Math.floor(s/S.w[c])%l.n];
+  if(!S.lab)return q.map((x,i)=>AB[i].repeat(x.length)).join('');
+  const r=[];q.forEach((x,i)=>x.forEach((e,j)=>r[S.mult[c]-1-e]=AB[i]+(S.mult[c]>1?j+1:'')));return r.join('');
+}
+function explain(){
+  const m=sp.mult,K=sp.K,p=cfg.p,o=D[cfg.start],one=m.every(x=>x===1);let f='',w='';
+  const rng=cfg.ini==='r',sup=(b,e)=>`${b}<sup>${e}</sup>`,terms=b=>m.map((x,c)=>`${x}·${b**(K-1-c)}`).join(' + ');
+  if(rng){f=`Óptimo = ${fmt(o)}`;w='Desde un inicio al azar no hay fórmula corta; el valor sale de recorrer el grafo de estados.'}
+  else if(cfg.lab&&!one){f=`Óptimo = ${fmt(o)}`;const s=p===3&&cfg.rule==='free'?m.reduce((a,x,c)=>a+x*2**(K-1-c),0):0;
+    w='Los discos iguales deben llegar en su orden original, y mover un grupo lo invierte.'+(s===o?' Aquí las etiquetas no cuestan nada: cada grupo repetido se mueve un número par de veces y recupera su orden solo.':s?` Sin etiquetas bastarían ${fmt(s)} movidas: recuperar el orden cuesta ${fmt(o-s)}.`:' El valor sale de recorrer el grafo de estados.')}
+  else if(cfg.rule==='free'&&p===3){
+    f=one?`${sup(2,K)} − 1 = ${fmt(o)}`:`${terms(2)} = ${fmt(o)}`;
+    w=one?'El disco mayor se mueve una vez y cada disco siguiente, el doble que el anterior.':`Hay ${K} tamaños. Los del mayor se mueven una vez cada uno, los del siguiente dos, y así se duplica en cada tamaño. Cada término es cantidad de discos por movidas de cada uno, del menor al mayor.`}
+  else if(cfg.rule==='line'&&p===3&&cfg.goal===2){
+    f=one?`${sup(3,K)} − 1 = ${fmt(o)}`:`2·(${terms(3)}) = ${fmt(o)}`;
+    w='Cada disco mayor debe pasar por B, así que los menores cruzan tres veces: el factor pasa de 2 a 3.'}
+  else if(cfg.rule==='free'){
+    const fs=frameStewart(m,p);f=`Frame–Stewart: ${fmt(fs)}. Óptimo: ${fmt(o)}`;
+    w=(fs===o?'La estrategia de apartar un grupo de discos menores, mover el resto con una estaca menos y volver a montar alcanza el óptimo.':`Apartar tamaños completos no basta aquí: el grafo muestra una solución con ${fmt(fs-o)} ${fs-o===1?'movida':'movidas'} menos.`)
+      +(one?(p===4?' Con 4 estacas la igualdad está demostrada (Bousch, 2014).':' Con 5 o más estacas la igualdad general sigue siendo una conjetura.'):'')}
+  else{f=`Óptimo = ${fmt(o)}`;w='Con esta regla el valor sale de recorrer el grafo de estados.'}
+  $('form').innerHTML=f;$('why').textContent=w;
+  $('far').textContent=`El estado más lejano de la meta está a ${fmt(far.max)} movidas.`;
+}
+// ---- mapa ----
+// dos paneles, grafo y cubo, comparten estado, ruta y recorrido; P es el que se está dibujando
+const both=f=>{for(const x of PAN)if(!x.cube||cfg.cube){P=x;f()}};
+let col={},hov=-1;
+function colors(){const e=document.createElement('i');document.body.append(e);for(const k of['bg','ink','muted','edge','azul','tint','verde','rojo']){e.style.color=`var(--${k})`;col[k]=getComputedStyle(e).color}e.remove()}
+
+function project(){
+  const {X,Y,Z,side,V}=P.lay,N=ms.N,flat=!rot();
+  if(P.cube)return projectCube();
+  const k=(flat?Math.min((P.W-(cfg.cube&&ms.N<28?84:70))/side,(P.H-62)/(side*.866)):Math.min(P.W-60,P.H-60)/(side*(cfg.p===4?1.12:1.7)))*P.view.z;
+  const ca=Math.cos(P.view.a),sa=Math.sin(P.view.a),cb=Math.cos(P.view.b),sb=Math.sin(P.view.b),cx=P.W/2+P.view.x,cy=P.H/2+P.view.y+(flat?side*.1443*k:0);
+  const f=(x,y,z)=>{if(flat)return[cx+x*k,cy+y*k];const u=x*ca+z*sa,v=z*ca-x*sa;return[cx+u*k,cy+(y*cb+v*sb)*k]};
+  P.PX=new Float32Array(N);P.PY=new Float32Array(N);
+  for(let i=0;i<N;i++){const q=f(X[i],Y[i],Z[i]);P.PX[i]=q[0];P.PY[i]=q[1]}
+  const c0=f(0,0,0),o=cfg.cube&&ms.N<28?30:18;
+  return {k,corner:V.map((v,i)=>{const s=ms.tower(i),x=P.PX[s],y=P.PY[s],d=Math.hypot(x-c0[0],y-c0[1])||1;return[x+(x-c0[0])/d*o,y+(y-c0[1])/d*o]})};
+}
+function projectCube(){
+  const L=P.lay,N=sp.N,B=L.base,M=N/3,[ha,hb]=angle();
+  // el encuadre usa el ángulo de partida, así girar no cambia la escala
+  const pr=(a,b)=>{const ca=Math.cos(a),sa=Math.sin(a),cb=Math.cos(b),sb=Math.sin(b);return(x,y,z)=>[x*ca+z*sa,y*cb+(z*ca-x*sa)*sb]};
+  const q=pr(ha,hb);let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;const see=(x,y,z)=>{const e=q(x,y,z);x0=Math.min(x0,e[0]);x1=Math.max(x1,e[0]);y0=Math.min(y0,e[1]);y1=Math.max(y1,e[1])};
+  for(let i=0;i<N;i++)see(L.X[i],L.Y[i]+.5*L.tau[0],L.Z[i]),see(L.X[i],L.Y[i],L.Z[i]);if(B)for(let i=0;i<M;i++)see(B.X[i],B.Y[i],B.Z[i]*B.a);
+  const g=pr(P.view.a,P.view.b),k=Math.min((P.W-76)/(x1-x0),(P.H-84)/(y1-y0),105)*P.view.z,cx=P.W/2+P.view.x-k*(x0+x1)/2,cy=P.H/2+P.view.y-k*(y0+y1)/2;
+  const f=(x,y,z)=>{const e=g(x,y,z);return[cx+e[0]*k,cy+e[1]*k]};
+  P.PX=new Float32Array(N);P.PY=new Float32Array(N);
+  for(let i=0;i<N;i++){const e=f(L.X[i],L.Y[i],L.Z[i]);P.PX[i]=e[0];P.PY[i]=e[1]}
+  return {k,f,ca:Math.cos(P.view.a),sa:Math.sin(P.view.a),cb:Math.cos(P.view.b),sb:Math.sin(P.view.b),corner:[]};
+}
+function drawBase(){both(drawBase1);note()}
+function drawBase1(){
+  if(!P.W||!P.lay)return;P.geo=project();
+  P.base??=document.createElement('canvas');const r=devicePixelRatio||1;P.base.width=P.W*r;P.base.height=P.H*r;
+  const b=P.base.getContext('2d');b.scale(r,r);
+  if(P.cube){paint1();return}
+  b.strokeStyle=col.edge;b.lineWidth=ms.N>4000?.5:1;b.beginPath();
+  for(let i=0;i<E.length;i+=2){b.moveTo(P.PX[E[i]],P.PY[E[i]]);b.lineTo(P.PX[E[i+1]],P.PY[E[i+1]])}b.stroke();
+  const R=nodeR(),B=12,dist=$('t-dist').checked;
+  if(cfg.cube&&!dist){for(let q=0;q<3;q++){b.fillStyle=[col.azul,col.verde,col.ink][q];b.beginPath();for(let i=0;i<ms.N;i++)if(XS[i].at(-1)===q)b.rect(P.PX[i]-R,P.PY[i]-R,2*R,2*R);b.fill()}paint1();return}
+  for(let q=0;q<(dist?B:1);q++){
+    b.fillStyle=dist?`color-mix(in srgb, ${col.tint} ${Math.round(100*q/(B-1))}%, ${col.azul})`:col.muted;b.beginPath();
+    for(let i=0;i<ms.N;i++)if(!dist||Math.min(B-1,Math.floor(B*mD.D[i]/(mD.max+1)))===q){const s=dist?R*1.5:R;b.rect(P.PX[i]-s,P.PY[i]-s,2*s,2*s)}
+    b.fill();
+  }
+  paint1();
+}
+const nodeR=()=>Math.max(.6,Math.min(4,Math.sqrt(P.W*P.H/ms.N)/15*Math.sqrt(P.view.z)));
+const rh=(x,y,r)=>{P.g.beginPath();P.g.moveTo(x,y-r);P.g.lineTo(x+r,y);P.g.lineTo(x,y+r);P.g.lineTo(x-r,y);P.g.closePath()};
+function poly(a,c,w){if(a.length<2)return;P.g.strokeStyle=c;P.g.lineWidth=w;P.g.lineJoin='round';P.g.beginPath();a.forEach((s,i)=>i?P.g.lineTo(P.PX[s],P.PY[s]):P.g.moveTo(P.PX[s],P.PY[s]));P.g.stroke()}
+// arista del cubo; de 0 a 2 se dibuja curva para no pasar por la celda del medio
+function arc(s,t){
+  const a=P.lay.xs[s],b=P.lay.xs[t],i=a.findIndex((v,j)=>v!==b[j]);
+  P.g.moveTo(P.PX[s],P.PY[s]);if(Math.abs(a[i]-b[i])<2){P.g.lineTo(P.PX[t],P.PY[t]);return}
+  // la curva sale siempre hacia el mismo lado: bajo la fila (disco 0), junto a la columna (disco 1), en diagonal (disco 2)
+  const L=P.lay,d=(L.cov?[1.1,-.3,0]:[[0,.95,0],[.95,0,0],[.7,-.7,0]][i%3]).map(v=>v*(L.cov||i>2?L.gap[i]:1)),q=['X','Y','Z'].map((k,j)=>(L[k][s]+L[k][t])/2+d[j]*L.tau[i]);
+  const c=P.geo.f(...q);P.g.quadraticCurveTo(c[0],c[1],P.PX[t],P.PY[t]);
+}
+function chain(a,c,w){P.g.strokeStyle=c;P.g.lineWidth=w;P.g.lineCap='round';P.g.beginPath();for(let i=1;i<a.length;i++)if(a[i]!==a[i-1])arc(a[i-1],a[i]);P.g.stroke()}
+// color de un estado, igual en el cubo y en el grafo
+function styler(){
+  const near=new Map(nexts().map((m,i)=>[m.v,i===hoverMove||up===m.a])),tp=TP.T[cur],same=$('t-tops').checked,dist=$('t-dist').checked;
+  const M=sp.N/3,cov=mode==='cov';
+  return s=>{
+    const me=s===cur,fib=cov&&s%M===cur%M,hv=hov>=0&&(cov?s%M===hov%M:s===hov),sm=same&&!cov&&TP.T[s]===tp&&!me,nb=near.has(s);let fill=`color-mix(in srgb, ${[col.azul,col.verde,col.ink][XS[s].at(-1)]} 20%, ${col.bg})`,ink=col.ink;
+    if(dist){const q=mD.D[s]/mD.max;fill=`color-mix(in srgb, ${col.tint} ${Math.round(100*q)}%, ${col.azul})`;ink=q<.5?col.bg:col.ink}
+    if(sm){fill=col.ink;ink=col.bg}if(fib){fill=`color-mix(in srgb, ${col.rojo} 45%, ${col.bg})`;ink=col.ink}if(near.get(s)||hv){fill=col.azul;ink=col.bg}if(me){fill=col.rojo;ink='#000'}
+    return {fill,ink,sm,key:me||nb||fib||hv||s===goal,line:s===goal?col.verde:nb?col.azul:me?col.ink:col.muted,lw:s===goal||nb?2.5:1};
+  };
+}
+// con 27 estados, cada punto del grafo lleva su vector
+function paintChips(){
+  const g=P.g,style=styler(),w=Math.max(28,Math.min(38,P.W*.085)),h=w*.62;
+  g.font=`600 ${Math.round(w*.45)}px "Source Sans 3", system-ui, sans-serif`;g.textAlign='center';g.textBaseline='middle';
+  for(let s=0;s<sp.N;s++){const c=style(s),x=P.PX[s],y=P.PY[s];g.beginPath();g.roundRect(x-w/2,y-h/2,w,h,4);g.fillStyle=c.fill;g.fill();g.strokeStyle=c.line;g.lineWidth=c.lw;g.stroke();g.fillStyle=c.ink;g.fillText(XS[s].join(''),x,y+1)}
+}
+function paintCube(){
+  const L=P.lay,{ca,sa,cb,sb,k,f}=P.geo,g=P.g,n=sp.K,h=Math.min(.135,(L.cov||L.tau[0]<.5?12:18)*P.view.z/k),dep=(x,y,z)=>(z*ca-x*sa)*cb-y*sb,style=styler(),small=k*h<7.5,M=sp.N/3;
+  if($('t-ban').checked&&n<5&&!L.cov){const seen=new Set();for(let i=0;i<E.length;i+=2)seen.add(E[i]+'-'+E[i+1]).add(E[i+1]+'-'+E[i]);
+    g.setLineDash([3,4]);g.strokeStyle=col.edge;g.lineWidth=1;g.beginPath();
+    for(let s=0;s<sp.N;s++)for(let i=0;i<n;i++)for(let v=XS[s][i]+1;v<3;v++){const y=XS[s].slice();y[i]=v;const t=L.at[y.join('')];if(!seen.has(s+'-'+t))arc(s,t)}g.stroke();g.setLineDash([])}
+  if(L.base)paintBase();
+  // grosor según el disco que se mueve
+  const q=n<4?1:Math.max(.45,1.6/n);
+  for(let i=0;i<n;i++){g.strokeStyle=i===n-1?col.ink:n>4&&i<2?col.edge:col.muted;g.lineWidth=n<4?[1.5,3,5][i+3-n]:q*(1+i*(i===n-1?1.4:.8));g.beginPath();for(let e=0;e<E.length;e+=2)if(XS[E[e]][i]!==XS[E[e+1]][i])arc(E[e],E[e+1]);g.stroke()}
+  if(L.cov)for(let c=0;c<3;c++)loop(L,c,XS.length&&sp.tower(c),L.X,L.Y,L.Z);
+  chain(best,col.verde,3);if($('t-trail').checked)chain(trail,col.azul,3);
+  const F=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]].filter(n=>dep(...n)>0);
+  const dp=Float32Array.from(L.X,(x,i)=>dep(x,L.Y[i],L.Z[i])),ord=[...dp.keys()].sort((a,b)=>dp[a]-dp[b]);
+  g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+  if(small){const w=Math.max(1.3,k*h),late=[];
+    for(const s of ord){const c=style(s);if(c.key){late.push([s,c]);continue}g.fillStyle=c.fill;g.strokeStyle=c.sm?col.ink:[col.azul,col.verde,col.ink][XS[s][n-1]];g.lineWidth=.8;const z=c.sm?w+2:w;g.beginPath();g.rect(P.PX[s]-z,P.PY[s]-z,2*z,2*z);g.fill();g.stroke()}
+    late.sort((a,b)=>(a[0]===cur)-(b[0]===cur));
+    for(const [s,c] of late){rh(P.PX[s],P.PY[s],s===cur||s===goal?9:7);g.fillStyle=c.fill;g.fill();g.strokeStyle=c.line;g.lineWidth=2;g.stroke()}
+  }else for(const s of ord){
+    const c=[L.X[s],L.Y[s],L.Z[s]],{fill,ink,line,lw,sm}=style(s);
+    g.strokeStyle=line;g.lineWidth=lw;
+    for(const m of F){
+      const ax=m.findIndex(v=>v),[u,v]=[0,1,2].filter(j=>j!==ax);g.beginPath();
+      [[1,1],[1,-1],[-1,-1],[-1,1]].forEach(([p,q],i)=>{const e=c.slice();e[ax]+=m[ax]*h;e[u]+=p*h;e[v]+=q*h;const z=f(...e);i?g.lineTo(...z):g.moveTo(...z)});g.closePath();
+      g.fillStyle=ax===1?fill:`color-mix(in srgb, ${fill} ${ax===2?90:80}%, ${sm?col.bg:col.ink})`;g.fill();g.stroke();
+    }
+    g.fillStyle=ink;g.font=`600 ${Math.max(13,Math.min(20,k*.13))}px "Source Sans 3", system-ui, sans-serif`;
+    g.fillText(XS[s].join(''),P.PX[s],P.PY[s]);
+  }
+  if(n<4&&!L.cov){g.fillStyle=col.ink;g.font='600 17px "Source Sans 3", system-ui, sans-serif';
+    [[.5,1.62,n>2?L.sep:0],[-1.3,-.5,n>2?-L.sep:0],[-1.4,1.25,0]].slice(0,n).forEach((e,i)=>L.tau[i]===1&&g.fillText('x'+'₀₁₂'[i],...f(...e)))}
+}
+// lazo en la torre completa sobre c: la movida entre las otras dos estacas, que allí no mueve nada
+function loop(L,c,s,X,Y,Z){
+  const g=P.g,o=[0,1,2].filter(q=>q!==c);if(!makeAdj(3,cfg.rule).some(e=>o.includes(e[0])&&o.includes(e[1])))return;
+  const m=Math.hypot(L.V[c][0],L.V[c][1]),R=.22*L.D+.1,cx=X[s]+L.V[c][0]/m*R,cy=Y[s]+L.V[c][1]/m*R;
+  g.strokeStyle=col.ink;g.lineWidth=2.5;g.beginPath();for(let i=0;i<=24;i++){const w=i*Math.PI/12,e=P.geo.f(cx+R*Math.cos(w),cy+R*Math.sin(w),Z[s]);i?g.lineTo(...e):g.moveTo(...e)}g.stroke();
+}
+// base del cubrimiento: el nivel anterior, con la proyección de la ruta, del recorrido y del estado
+function paintBase(){
+  const L=P.lay,B=L.base,g=P.g,M=sp.N/3,f=P.geo.f;if(B.a<.02)return;g.globalAlpha=B.a;
+  const Zb=B.Z.map(z=>z*B.a),pt=s=>f(B.X[s],B.Y[s],Zb[s]);
+  g.strokeStyle=col.muted;g.lineWidth=sp.K>4?.7:1.5;g.beginPath();
+  for(let e=0;e<E.length;e+=2)if(E[e]<M&&E[e+1]<M){g.moveTo(...pt(E[e]));g.lineTo(...pt(E[e+1]))}g.stroke();
+  for(let c=0;c<3;c++)loop(L,c,sp.tower(c)%M,B.X,B.Y,Zb);
+  const line=(a,c)=>{if(a.length<2)return;g.strokeStyle=c;g.lineWidth=3;g.beginPath();a.forEach((s,i)=>i?g.lineTo(...pt(s%M)):g.moveTo(...pt(s%M)));g.stroke()};
+  line(best,col.verde);if($('t-trail').checked)line(trail,col.azul);
+  const w=Math.max(1.5,Math.min(5,P.geo.k*.1));g.fillStyle=col.ink;for(let s=0;s<M;s++){const e=pt(s);g.fillRect(e[0]-w,e[1]-w,2*w,2*w)}
+  // la fibra: los tres estados sobre un mismo punto
+  for(const [s,c] of [[cur,col.rojo],[hov,col.azul]])if(s>=0){const b=pt(s%M);let top=b;for(let j=0;j<3;j++){const i=s%M+j*M;if(P.PY[i]<top[1])top=[P.PX[i],P.PY[i]]}
+    g.setLineDash([5,4]);g.strokeStyle=c;g.lineWidth=2;g.beginPath();g.moveTo(...b);for(const j of[2,1,0])g.lineTo(P.PX[s%M+j*M],P.PY[s%M+j*M]);g.stroke();g.setLineDash([]);
+    rh(b[0],b[1],8);g.fillStyle=c;g.fill()}
+  g.globalAlpha=1;
+}
+function note(){
+  if(cfg.cube){const n=sp.K;$('mapnote').textContent=`Las dos vistas muestran los mismos ${fmt(sp.N)} estados y ${fmt(E.length/2)} movidas. Cada estado es un vector de F₃${'²³⁴⁵⁶'[n-2]}: la estaca de los discos 0 a ${n-1}, con A = 0, B = 1 y C = 2. El color indica dónde está el disco mayor, el ${n-1}; cuanto más gruesa la línea, mayor el disco que se mueve. Pasa por un estado para verlo en ambas y tócalo para viajar hasta él. La figura de la derecha se gira arrastrando.`;return}
+  $('mapnote').textContent=(cut?`Son ${fmt(sp.N)} estados: el mapa muestra los ${fmt(ms.N)} de los tamaños mayores y omite ${cut===1?'el tamaño menor ('+nm(0)+')':'los '+cut+' tamaños menores'}. `:'')
+    +(cfg.p>3?'Arrastra para girar. ':'')+'La esquina con letra es la torre completa en esa estaca. Toca un punto para viajar hasta él.';
+}
+function paint(){both(paint1);note()}
+function paint1(){
+  if(!P.base||!P.W||!P.geo)return;
+  const r=devicePixelRatio||1;P.g.setTransform(1,0,0,1,0,0);P.g.clearRect(0,0,P.cv.width,P.cv.height);P.g.drawImage(P.base,0,0);P.g.scale(r,r);
+  if(P.cube){paintCube();return}
+  poly(best,col.verde,3);if($('t-trail').checked)poly(trail,col.azul,3);
+  if(!cfg.cube||sp.N>27)markers();else paintChips();
+  P.g.fillStyle=col.ink;P.g.font='600 17px Fraunces, Georgia, serif';P.g.textAlign='center';P.g.textBaseline='middle';
+  P.geo.corner.forEach(([x,y],i)=>P.g.fillText(AB[i],x,y));
+}
+function markers(){
+  const c=proj(cur),t=ms.tower(cfg.goal);
+  if($('t-tops').checked&&!(cfg.cube&&mode==='cov')){const k=TP.T[cur],z=new Set();for(let s=0;s<sp.N;s++)if(TP.T[s]===k)z.add(proj(s));z.delete(c);P.g.fillStyle=col.ink;P.g.strokeStyle=col.bg;P.g.lineWidth=1;const q=z.size>300?2.5:6;for(const s of z){rh(P.PX[s],P.PY[s],q);P.g.fill();if(q>3)P.g.stroke()}}
+  if(cfg.cube){const M=sp.N/3,dot=(s,c,q)=>{rh(P.PX[s],P.PY[s],q);P.g.fillStyle=c;P.g.fill();P.g.strokeStyle=col.bg;P.g.lineWidth=1;P.g.stroke()};
+    if(mode==='cov')for(let j=0;j<3;j++){dot(cur%M+j*M,`color-mix(in srgb, ${col.rojo} 45%, ${col.bg})`,8);if(hov>=0)dot(hov%M+j*M,col.azul,8)}else if(hov>=0)dot(hov,col.azul,9)}
+  nexts().forEach((m,i)=>{const s=proj(m.v);if(s===c)return;const h=i===hoverMove||up===m.a;rh(P.PX[s],P.PY[s],h?9:6);P.g.fillStyle=h?col.azul:col.bg;P.g.fill();P.g.strokeStyle=col.azul;P.g.lineWidth=2;P.g.stroke()});
+  rh(P.PX[t],P.PY[t],9);P.g.strokeStyle=col.verde;P.g.lineWidth=3;P.g.stroke();
+  rh(P.PX[c],P.PY[c],9);P.g.fillStyle=col.rojo;P.g.fill();P.g.strokeStyle=col.bg;P.g.lineWidth=1.5;P.g.stroke();
+}
+const near=(x,y)=>{let b=-1,d=18*18;for(let i=0;i<ms.N;i++){const u=(P.PX[i]-x)**2+(P.PY[i]-y)**2;if(u<d){d=u;b=i}}return b};
+function tip(s,x,y){
+  const t=P.box.querySelector('.tip');if(s<0){t.hidden=true;return}
+  const q=ms.stacks(s),K=ms.K;
+  t.innerHTML=`<div class="mini">${q.map(k=>`<div>${k.slice().reverse().map(([c])=>`<i style="width:${30+70*c/Math.max(1,K-1)}%"></i>`).join('')}</div>`).join('')}</div>${cut?'':`Topes ${topv(sp.tops(s))}<br>`}Estacas ${full(ms,s)}${cut?'':`<br>A ${fmt(D[s])} de la meta`}`;
+  t.hidden=false;t.style.left=Math.max(0,Math.min(P.W-176,x+(x>P.W/2?-192:16)))+'px';t.style.top=Math.max(0,Math.min(P.H-t.offsetHeight,y+12))+'px';
+}
+let drag=null,raf=0;const redraw=()=>{raf||=requestAnimationFrame(()=>{raf=0;drawBase()})};
+const xy=e=>{const b=P.cv.getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+const zoom=(f,x=P.W/2,y=P.H/2)=>{const z=Math.max(1,Math.min(40,P.view.z*f)),k=z/P.view.z;P.view.x=(P.view.x+P.W/2-x)*k-P.W/2+x;P.view.y=(P.view.y+P.H/2-y)*k-P.H/2+y;P.view.z=z;if(z===1)P.view.x=P.view.y=0;P.cv.style.touchAction=z>1||rot()?'none':'pan-y';redraw()};
+const hover=s=>{if(cfg.cube&&s!==hov){hov=s;paint()}};
+for(const pan of PAN){const cv=pan.cv,at=f=>e=>{P=pan;f(e)};
+cv.onpointerdown=at(e=>{drag={x:e.clientX,y:e.clientY,m:0};cv.setPointerCapture(e.pointerId)});
+cv.onpointermove=at(e=>{
+  if(drag){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.m&&Math.hypot(dx,dy)<5)return;drag.m=1;drag.x=e.clientX;drag.y=e.clientY;tip(-1);
+    if(rot()){P.view.a+=dx/150;P.view.b=Math.max(-1.5,Math.min(1.5,P.view.b+dy/150))}else{P.view.x+=dx;P.view.y+=dy}redraw();return}
+  if(e.pointerType==='mouse'){const [x,y]=xy(e),s=near(x,y);tip(s,x,y);hover(s)}});
+cv.onpointerup=at(e=>{const d=drag;drag=null;if(!d||d.m)return;const [x,y]=xy(e),s=near(x,y);if(s<0)return;tip(-1);const q=sp.path(cur,v=>proj(v)===s);if(q&&q.length)play(q)});
+cv.onpointercancel=()=>drag=null;cv.onpointerleave=at(()=>{tip(-1);hover(-1)});
+cv.addEventListener('wheel',at(e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoom(e.deltaY<0?1.2:1/1.2,...xy(e))}}),{passive:false});
+pan.box.previousElementSibling.onclick=at(e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset.z;
+  if(z==='1')zoom(1.6,P.PX[proj(cur)],P.PY[proj(cur)]);else if(z==='0')zoom(1/1.6);else{P.view=home();zoom(1)}});
+}
+// ---- eventos ----
+const change=o=>{if(!build({...cfg,...o}))sync()};
+$('preset').onchange=e=>e.target.value&&change({discs:e.target.value,start:null});
+$('discs').onchange=e=>{const v=e.target.value;if(!build({...cfg,discs:v,start:null}))$('discs').value=v};
+$('pegs').onchange=e=>change({p:+e.target.value,goal:+e.target.value-1,start:null});
+$('rule').onchange=e=>change({rule:e.target.value});
+$('lab').onchange=e=>change({lab:+e.target.value,start:null});
+$('ini').onchange=e=>change({ini:e.target.value,start:null});
+$('goal').onchange=e=>change({goal:+e.target.value});
+// tocar una estaca y luego otra, o arrastrar el disco de arriba
+const legal=(a,b)=>nexts().some(m=>m.a===a&&m.b===b),
+  porque=(a,b)=>{const x=st[a].at(-1),y=st[b].at(-1);return y&&y.c<x.c?'Un disco no puede ir sobre uno menor':cfg.rule==='line'?'Aquí solo se mueve entre estacas vecinas':'Aquí solo se mueve en el sentido del ciclo'};
+function deja(b){const a=up;up=-1;if(a===b||a<0)return;if(legal(a,b))push(a,b);else no=porque(a,b)}
+let dr=null,dejado=0;const donde=e=>{const c=$('board').getBoundingClientRect();return{x:e.clientX-c.left,y:c.bottom-e.clientY,q:Math.max(0,Math.min(cfg.p-1,Math.floor((e.clientX-c.left)/c.width*cfg.p)))}};
+$('board').onpointerdown=e=>{dejado=0;const b=e.target.closest('.peg');if(!b||timer||e.button)return;const q=+b.dataset.q;if(st[q].length)dr={q,x:e.clientX,y:e.clientY,on:0,id:e.pointerId}};
+$('board').onpointermove=e=>{if(!dr||e.pointerId!==dr.id)return;
+  if(!dr.on){if(Math.hypot(e.clientX-dr.x,e.clientY-dr.y)<7)return;dr.on=1;$('board').setPointerCapture(e.pointerId);up=dr.q;render();$('d'+st[up].at(-1).id).classList.add('drag')}
+  const p=donde(e),d=$('d'+st[up].at(-1).id);d.style.left=p.x+'px';d.style.bottom=Math.max(0,p.y-dh(els.length)/2)+'px'};
+$('board').onpointerup=e=>{const d=dr;dr=null;if(!d||!d.on)return;dejado=1;$('d'+st[up].at(-1).id).classList.remove('drag');deja(donde(e).q);render()};
+$('board').onpointercancel=()=>{const d=dr;dr=null;if(d?.on){$('d'+st[up].at(-1).id).classList.remove('drag');up=-1;render()}};
+$('board').onclick=e=>{const b=e.target.closest('.peg');if(!b||timer||dejado&&e.detail)return;const q=+b.dataset.q;
+  if(up<0){if(st[q].length)up=q}else deja(q);render()};
+$('moves').onclick=e=>{const b=e.target.closest('.mv');if(!b||timer)return;const m=nexts()[b.dataset.i];up=-1;hoverMove=-1;push(m.a,m.b);render()};
+$('moves').onpointerover=e=>{const b=e.target.closest('.mv');hoverMove=b?+b.dataset.i:-1;paint()};
+$('moves').onpointerleave=()=>{hoverMove=-1;paint()};
+$('solve').onclick=()=>{stop();render()};
+$('step').onclick=()=>{const m=optimal(cur).r[0];up=-1;push(...m);render()};
+$('undo').onclick=()=>{up=-1;undo();render()};
+$('reset').onclick=()=>{restart();render()};
+$('t-best').onchange=render;$('t-trail').onchange=$('t-tops').onchange=paint;function stageText(t){
+  const n=sp.K,m=E.length/2;
+  if(mode==='cov')return t<=0?`El Sierpinski plano de ${n} discos.`:`Olvidar el disco ${n-1} lleva este grafo al de ${n-1} ${n===2?'disco':'discos'}, abajo: tres estados sobre cada uno. La línea roja es la fibra del estado actual. Cada lazo de la base se levanta a una arista gruesa entre dos hojas y a un lazo en la tercera.`;
+  const j=Math.ceil(t-1e-9);if(!j)return 'Etapa 0. El Sierpinski plano, con los mismos vértices y aristas del grafo.';
+  const i=n-j,what=['','filas','capas','cubos a lo ancho','cubos a lo alto','bloques en profundidad'][i];
+  return `Etapa ${j} de ${n}. `+(i?`El disco ${i} separa cada triángulo en tres ${what}, con media vuelta para dejarlos alineados.`:'El disco 0 aplana cada triángulo pequeño: el vértice 1 baja a la fila y la arista entre 0 y 2 queda curva por debajo.')+(t>=n?` Son las mismas ${fmt(m)} aristas.`:'');
+}
+function foldUI(){
+  const n=sp.K,m=FM(),cov=mode==='cov';$('mode').value=mode;$('frange').max=m;$('frange').value=fold;$('fticks').innerHTML=Array.from({length:m+1},(_,i)=>`<option value="${i}">`).join('');
+  $('flab').textContent=cov?'Separación':'Etapa';$('banl').hidden=cov||n>4;$('t-sep').parentElement.hidden=cov||n<3;
+  $('cname').innerHTML=cov?'Tres hojas':['Cuadrado','Cubo','Tres cubos','Nueve cubos','Cubo de cubos'][n-2]+(n<5?` F<sub>3</sub><sup>${n}</sup>`:'');
+  $('fgo').textContent=foldRaf?'Pausar':fold>=m?(cov?'Juntar':'Desdoblar'):cov?'Separar':'Doblar';$('fnote').textContent=stageText(fold);
+}
+function setFold(t,look){fold=t;foldUI();if(look){const [a,b]=angle();PAN[1].view={z:1,x:0,y:0,a,b}}setLay();drawBase()}
+function runFold(){
+  if(foldRaf){cancelAnimationFrame(foldRaf);foldRaf=0;setFold(fold);return}
+  const m=FM(),to=fold>=m?0:m,dir=to?1:-1;if(matchMedia('(prefers-reduced-motion:reduce)').matches){setFold(to,1);return}
+  let last=0,hold=0;const step=n=>{const d=last?Math.min(50,n-last):0;last=n;
+    if(hold>0)hold-=d;else{const a=fold,b=Math.max(0,Math.min(m,a+dir*d/(m>3?1500:2200))),k=dir>0?Math.floor(b):Math.ceil(b);
+      const hit=k!==(dir>0?Math.floor(a):Math.ceil(a))&&k!==to;if(b===to)foldRaf=0;if(hit)hold=900;setFold(hit?k:b,1)}
+    if(foldRaf)foldRaf=requestAnimationFrame(step)};
+  foldRaf=requestAnimationFrame(step);$('fgo').textContent='Pausar';
+}
+$('fgo').onclick=runFold;$('mode').onchange=e=>{cancelAnimationFrame(foldRaf);foldRaf=0;mode=e.target.value;setFold(FM(),1)};$('frange').oninput=e=>{cancelAnimationFrame(foldRaf);foldRaf=0;setFold(+e.target.value,1)};
+$('t-ban').onchange=paint;$('t-sep').onchange=()=>setFold(fold,1);
+$('vista').onclick=()=>change({discs:'1,2,3',p:3,goal:2,lab:0,start:null});
+$('zero').onchange=e=>{cfg.from1=e.target.checked?0:1;drawDiscs0();setStacks();render()};$('t-dist').onchange=drawBase;
+// ---- panel de ajustes ----
+function ver(k,v){V[k]=v?1:0;if(k==='cubo'&&v)V.mapa=1;if(k==='mapa'&&!v)V.cubo=0;if(k==='codigos'&&!v)$('t-tops').checked=false;clases();build({...cfg},hist.map(x=>[x[0],x[1]]))}
+function clases(){for(const k in V){document.body.classList.toggle(k,!!V[k]);$('v-'+k).checked=!!V[k]}$('bmap').setAttribute('aria-pressed',!!V.mapa)}
+for(const k in V)$('v-'+k).onchange=e=>ver(k,e.target.checked);
+$('bmap').onclick=()=>ver('mapa',!V.mapa);
+$('nd').onchange=e=>e.target.value&&change({discs:clasica(+e.target.value),lab:0,start:null});
+$('mas').onclick=()=>change({discs:clasica(els.length+1),start:null});
+$('set').onclick=()=>{$('err').textContent='';$('aj').showModal()};$('aj-x').onclick=()=>$('aj').close();
+$('sol').onclick=()=>{$('aj').close();if(cur===goal)restart();play(optimal(cur).r)};
+$('cla').onclick=()=>{for(const k in V)V[k]=0;$('t-best').checked=$('t-tops').checked=$('t-dist').checked=false;clases();build({...INI},[]);$('aj').close()};
+$('aj').onclick=e=>{if(e.target===$('aj'))$('aj').close()};
+$('nv-b').onclick=()=>{location.href=location.pathname+'?v='+$('nv-b').dataset.v};
+if(location.protocol!=='file:')fetch('version.json?t='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.json():null).then(j=>{if(j&&j.v>VER){$('nv-b').dataset.v=j.v;$('nv').hidden=false}}).catch(()=>{});
+$('help').onclick=()=>$('dlg').showModal();$('close').onclick=()=>$('dlg').close();
+$('dlg').onclick=e=>{if(e.target===$('dlg'))$('dlg').close()};
+const size=new ResizeObserver(()=>{for(const x of PAN){x.W=x.box.clientWidth;x.H=x.box.clientHeight;const r=devicePixelRatio||1;x.cv.width=x.W*r;x.cv.height=x.H*r}drawBase()});
+const alto=new ResizeObserver(()=>{if(dr?.on)return;els.forEach(e=>{const d=$('d'+e.id).style;d.height=dh(els.length)+'px';d.fontSize=letra(els.length)+'px'});render()});
+const retheme=()=>{colors();drawBase()};
+const theme=new MutationObserver(retheme);theme.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change',retheme);
+const build0=build;build=function(c,m){const ok=build0(c,m);if(ok){both(()=>P.cv.style.touchAction=rot()?'none':'pan-y');drawBase()}return ok};
+let G=null;try{G=JSON.parse(localStorage.getItem('hanoi'))}catch(e){}
+colors();if(G&&G.V)for(const k in V)V[k]=G.V[k]?1:0;clases();
+let ok=false;try{ok=!!(G&&G.cfg&&build({...INI,...G.cfg},G.moves))}catch(e){}
+if(!ok)build({...INI},[]);
+for(const x of PAN)size.observe(x.box);alto.observe($('board'));
+}
+</script>
+</body>
+</html>

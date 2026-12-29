@@ -146,7 +146,7 @@ section.pane[aria-label=Tablero]>:is(.msg,p){max-width:calc(100% - 122px)}#dial{
 <p>En el dial los colores están quietos y los nombres cambian de lugar. El sector del color en turno se va cubriendo con el tiempo.</p>
 <h3>El tiempo</h3><p>Hay un minuto por jugada, y la pantalla avisa cuando quedan 10 segundos. Si se acaba, pierdes el turno: sigue el color siguiente y conservas tus cartas. Si le tocaba al drone, el dado se tira solo.</p>
 <p>El tiempo se detiene si queda una sola persona conectada, si nadie juega en una vuelta completa o si se duerme la pantalla de quien creó la sala. Quien crea la sala puede cambiar la duración o quitar el límite.</p>
-<h3>El mazo</h3><p>Son 108 cartas: 9 de cada una de las seis permutaciones y 18 de cada avance. Cuando se acaba, se revuelve el descarte.</p>
+<h3>El mazo</h3><p>Son 135 cartas: 9 de cada una de las seis permutaciones y 27 de cada avance. Cuando se acaba, se revuelve el descarte.</p>
 <h3>En línea</h3><ul><li>Pasa el cursor sobre una carta, o tócala, para ver en semitransparente lo que ocurriría. Tócala otra vez o pulsa «Jugar» para jugarla.</li>
 <li>Cada pantalla recibe solo su propia mano. La excepción es el navegador de quien crea la sala: ahí se reparte, así que guarda todas las cartas, aunque no las muestra.</li>
 <li>Los navegadores se conectan directamente si la red lo permite, y entonces cada uno conoce la dirección IP del otro. Si no, los mensajes pasan cifrados por servidores públicos, que ven las direcciones IP, pero no el contenido.</li>
@@ -188,10 +188,11 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 (()=>{"use strict";
 /* Núcleo de S3, tomado del juego original de Daniel, salvo el turno:
    el reloj de colores es fijo (M, C, V, M...) y juega quien lleva el color marcado.
+   Además hay 27 cartas de cada avance en vez de 18.
    tablero, mazo, permutaciones y transición de estado. Sin DOM y sin red. */
 const COLORS=['M','C','V'];
 const OTHERS=c=>COLORS.filter(x=>x!==c);
-const PERM_COPIES=9, MOV_COPIES=18;
+const PERM_COPIES=9, MOV_COPIES=27; // eran 18: Daniel pidió más avances
 const SPREAD=30, SIDE=0.74, SHRINK=0.66;
 const PERMS=[{M:'M',C:'C',V:'V'},{M:'C',C:'M',V:'V'},{M:'M',C:'V',V:'C'},
              {M:'V',C:'C',V:'M'},{M:'C',C:'V',V:'M'},{M:'V',C:'M',V:'C'}];
@@ -366,7 +367,7 @@ const ses=mk(()=>sessionStorage),loc=mk(()=>localStorage);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clean=s=>String(s??'').replace(/\s+/g,' ').trim().slice(0,20);
 const code=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')};
-const VER=6; // subir junto con version.json en cada publicación
+const VER=7; // subir junto con version.json en cada publicación
 const MAXP=8,MESA='mesa';
 let me=0,room=null,peer=null,conn=null,G=null,S=null,myName='',heard=0,token=null,stop=false;
 let pt=null; // clave que permite recuperar la sala en el servidor

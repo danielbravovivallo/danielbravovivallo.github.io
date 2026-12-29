@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>S3 en línea</title>
-<meta name="description" content="S3: juego de permutaciones y caminos para dos personas contra un drone, a distancia y con un enlace de invitación.">
+<meta name="description" content="S3: juego de permutaciones y caminos para dos personas contra un drone, o para tres personas, a distancia y con un enlace de invitación.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -77,7 +77,7 @@ body.play .net{padding-top:4px;font-size:14px}.main{margin-top:6px;gap:8px}body.
 
 <main id="lobby">
 <section class="lob" id="l-new">
-<h2 id="l-t">Dos personas contra un drone</h2>
+<h2 id="l-t">Dos contra un drone, o tres entre sí</h2>
 <p id="l-p">Crea una sala, envía el enlace y jueguen cada uno desde su pantalla, en celular o computador.</p>
 <label>Tu nombre<input type="text" id="nm" maxlength="20" autocomplete="given-name"></label>
 <button class="btn" id="go">Crear sala</button>
@@ -85,7 +85,7 @@ body.play .net{padding-top:4px;font-size:14px}.main{margin-top:6px;gap:8px}body.
 <button class="btn ghost" id="mine" hidden>Yo creé esta sala: volver a abrirla</button>
 <p class="axes" id="j-s" hidden aria-live="polite"></p>
 <div class="solo" id="l-solo"><h3>O jueguen en este mismo aparato</h3><p class="axes">Las cartas se tapan al pasar el turno.</p>
-<label>Nombre de la otra persona<input type="text" id="nm2" maxlength="20" autocomplete="off"></label><button class="btn ghost" id="solo">Jugar aquí</button></div>
+<label>Nombre de la otra persona<input type="text" id="nm2" maxlength="20" autocomplete="off"></label><label>Nombre de la tercera (si lo dejas vacío, juega el drone)<input type="text" id="nm3" maxlength="20" autocomplete="off"></label><button class="btn ghost" id="solo">Jugar aquí</button></div>
 </section>
 <section class="lob" id="l-wait" hidden>
 <h2 id="w-t">Envía este enlace</h2>
@@ -93,10 +93,10 @@ body.play .net{padding-top:4px;font-size:14px}.main{margin-top:6px;gap:8px}body.
 <div class="row" id="w-r"><button class="btn ghost" id="copy">Copiar enlace</button><button class="btn ghost" id="share" hidden>Compartir</button></div>
 <p id="w-s" class="axes" aria-live="polite"></p>
 <h3>En la sala</h3><ul id="who" aria-live="polite"></ul>
-<div class="opts" id="opts"><label>Parte con magenta y juega primero<select id="st0"></select></label><label>Parte con cian<select id="st1"></select></label>
+<div class="opts" id="opts"><label>Parte con magenta y juega primero<select id="st0"></select></label><label>Parte con cian<select id="st1"></select></label><label id="l-st2">Parte con verde<select id="st2"></select></label>
 <label id="l-dep">Tamaño del tablero<select id="o-dep"><option value="2">Chico, profundidad 2</option><option value="3" selected>Normal, profundidad 3</option><option value="4">Grande, profundidad 4</option><option value="5">Enorme, profundidad 5 (mejor en computador)</option></select></label></div>
 <button class="btn" id="begin">Empezar</button>
-<p class="axes" id="w-n">Deja esta página abierta: la partida vive en tu pantalla. Si la cierras, abre el mismo enlace en este navegador para recuperarla. Juegan dos personas; si entran más, miran la partida sin ver las manos.</p>
+<p class="axes" id="w-n">Deja esta página abierta: la partida vive en tu pantalla. Si la cierras, abre el mismo enlace en este navegador para recuperarla. Con dos personas, el tercer color lo lleva el drone; con tres, lo lleva la tercera. Si entran más, miran la partida sin ver las manos.</p>
 </section>
 </main>
 
@@ -113,15 +113,15 @@ body.play .net{padding-top:4px;font-size:14px}.main{margin-top:6px;gap:8px}body.
 <dialog id="sal"><h2>¿Salir de la partida?</h2><p id="sal-p"></p><div class="row" style="margin-top:18px"><button class="btn" id="sal-no">Seguir aquí</button><button class="btn ghost" id="sal-si">Volver al menú</button></div><p style="margin-top:14px"><a href="../../juegos.html" style="color:var(--azul)">Ir a danielbravo.cl</a></p></dialog>
 <dialog id="aj"><h2>Ajustes</h2><label class="chk"><input type="checkbox" id="o-son">Sonidos</label><div id="hostb" hidden><p class="axes">Para cambiar quiénes juegan o el tamaño del tablero hay que terminar esta partida.</p><button class="btn ghost" id="fin">Terminar y volver a la sala</button></div><div style="text-align:right;margin-top:18px"><button class="btn" id="aj-x">Listo</button></div></dialog>
 <dialog id="dlg"><h2>Cómo se juega</h2>
-<p><b>Gana quien, en su turno, lleva la ficha de su color a una hoja de ese mismo color.</b> Si el drone lo logra primero, pierden las dos personas.</p>
+<p><b>Gana quien, en su turno, lleva la ficha de su color a una hoja de ese mismo color.</b> Con dos personas, el tercer lugar es del drone: si él lo logra primero, pierden ambas. Con tres, gana solo una.</p>
 <h3>El tablero</h3><p>De cada vértice interior salen tres aristas, una de cada color: magenta (M), cian (C) y verde (V). Las hojas son los círculos de las puntas. Hay una ficha por color, y parten del triángulo central.</p>
-<h3>Tu color no es fijo</h3><p>Las dos personas y el drone llevan un color cada uno, y siempre mueves la ficha del color que llevas en ese momento.</p>
+<h3>Tu color no es fijo</h3><p>Cada participante, incluido el drone, lleva un color, y siempre mueves la ficha del color que llevas en ese momento.</p>
 <h3>Las cartas</h3><p>Tienes tres. En tu turno juegas una y robas otra.</p>
 <ul><li><b>Avanzar por M, C o V.</b> Tu ficha cruza la arista de ese color.</li>
 <li><b>Permutación.</b> Cambia quién lleva cada color y las fichas no se mueven. Una flecha de M a C significa que quien llevaba M pasa a llevar C. La identidad no cambia nada.</li></ul>
 <p>Si tu ficha llega a una hoja de otro color, vuelve al centro, a la salida del color de esa hoja.</p>
-<h3>El drone</h3><p>No tiene cartas: cuando le toca, cualquiera de las dos personas tira el dado y su ficha avanza por el color que sale. Los tres colores son igual de probables.</p>
-<h3>El turno</h3><p>Se juega siempre en el mismo círculo, con el drone al final. Lo que cambia es quién empieza: en el primer turno, quien lleva M; en el segundo, quien lleva C; en el tercero, quien lleva V; y así sucesivamente.</p>
+<h3>El drone</h3><p>Solo está cuando juegan dos personas. No tiene cartas: cuando le toca, cualquiera de las dos personas tira el dado y su ficha avanza por el color que sale. Los tres colores son igual de probables.</p>
+<h3>El turno</h3><p>Se juega siempre en el mismo círculo: magenta, cian y verde, según el color con que partió cada quien. Lo que cambia es quién empieza: en el primer turno, quien lleva M; en el segundo, quien lleva C; en el tercero, quien lleva V; y así sucesivamente.</p>
 <h3>El mazo</h3><p>Son 108 cartas: 9 de cada una de las seis permutaciones y 18 de cada avance. Cuando se acaba, se revuelve el descarte.</p>
 <h3>En línea</h3><ul><li>Toca una carta para ver su efecto en el tablero, y tócala otra vez, o pulsa «Jugar», para jugarla.</li>
 <li>Cada pantalla recibe solo su propia mano. La excepción es el navegador de quien crea la sala: ahí se reparte, así que guarda todas las cartas, aunque no las muestra.</li>
@@ -252,7 +252,7 @@ function initialState(depth,seed,gameId){
 const turnOrder=s=>{const f=[0,1,2].find(a=>s.phi[a]===s.counter);
   return [0,1,2].map(k=>(f+k)%3);};
 const current=s=>turnOrder(s)[s.k];
-const isDrone=a=>a===2;
+const isDrone=(a,s)=>a===2&&!s.tres; // con tres personas, la tercera ocupa el lugar del drone y juega con cartas
 function draw(s){
   if(!s.deck.length){
     if(!s.discard.length)return null;
@@ -279,7 +279,7 @@ function applyPlay(s0,B,card){
   if(s.over)return {s:s0,drawn:null};
   const a=current(s),col=s.phi[a];
   let drawn=null,entry;
-  if(isDrone(a)){
+  if(isDrone(a,s)){
     const die=dieFor(s.seed,s.rolls);s.rolls++;
     const r=resolveMove(s,B,col,die);
     entry={turn:s.turn,a,drone:true,die,col,r};
@@ -323,7 +323,7 @@ const MAXP=8,MESA='mesa';
 let me=0,room=null,peer=null,conn=null,G=null,S=null,myName='',heard=0,token=null,stop=false;
 let pt=null; // clave que permite recuperar la sala en el servidor
 let P=[]; // solo en quien crea la sala: {name,token,conn,heard}; P[0] es esa persona
-let asi=[0,1]; // quién ocupa cada asiento, como índice en P
+let asi=[0,1,-1],dronFijo=false; // quién ocupa cada asiento, como índice en P; -1 en el tercero es el drone
 const here=p=>p===P[0]||room===MESA||!!p.conn?.open;
 const O=Object.assign({son:true},loc.get('ver'));
 const tablero=(m=>d=>m[d]??=buildBoard(d))({});
@@ -331,17 +331,18 @@ const tablero=(m=>d=>m[d]??=buildBoard(d))({});
 // ---- árbitro: solo corre en la pantalla de quien crea la sala ----
 function deal(depth){
   let s=initialState(depth,crypto.getRandomValues(new Uint32Array(1))[0]);
-  const a=dealTo(s),b=dealTo(a.s);
-  G={seats:asi.slice(),s:b.s,hands:[a.hand,b.hand],v:(G?.v||0)+1,e:G?.e||0,gid:code()};
+  const hands=[];if(asi[2]>=0)s.tres=true;
+  for(const _ of s.tres?[0,1,2]:[0,1]){const r=dealTo(s);s=r.s;hands.push(r.hand)}
+  G={seats:asi.slice(),s,hands,v:(G?.v||0)+1,e:G?.e||0,gid:code()};
 }
 function act(who,m){ // toda jugada pasa por aquí
   if(!G||!m||!P[who])return;
-  if(room===MESA){const a=current(G.s);if(!isDrone(a))who=G.seats[a]}
+  if(room===MESA){const a=current(G.s);if(!isDrone(a,G.s))who=G.seats[a]}
   const st=G.seats.indexOf(who);
   if(m.t==='new'&&G.s.over&&st>=0)deal(G.s.depth);
   else if(m.v!==G.v||G.s.over||st<0)return;
   else{const a=current(G.s),B=tablero(G.s.depth);
-    if(m.t==='roll'&&isDrone(a))G.s=applyPlay(G.s,B,null).s;
+    if(m.t==='roll'&&isDrone(a,G.s))G.s=applyPlay(G.s,B,null).s;
     else if(m.t==='card'&&a===st&&Number.isInteger(m.i)&&G.hands[st][m.i]){
       const h=G.hands[st],r=applyPlay(G.s,B,h[m.i]);G.s=r.s;
       if(r.drawn)h[m.i]=r.drawn;else h.splice(m.i,1); // la nueva ocupa el hueco y las demás no se mueven
@@ -353,16 +354,21 @@ function vista(i){ // lo que ve cada pantalla: nunca la semilla, el mazo ni las 
   const s={phase:'lobby',names:P.map(p=>p.name),on:P.map(here),seats:G?G.seats:asi};
   if(!G)return s;
   const {deck,discard,seed,rolls,gameId,...pub}=G.s,a=current(G.s);
-  const st=room===MESA?(isDrone(a)?-1:a):G.seats.indexOf(i);
+  const st=room===MESA?(isDrone(a,G.s)?-1:a):G.seats.indexOf(i);
   return Object.assign(s,{phase:G.s.over?'over':'play',s:pub,left:deck.length,disc:discard.length,v:G.v,e:G.e,gid:G.gid,seat:st,hand:st>=0?G.hands[st]:null});
 }
 function push(){
   if(!G)asi=repartirAsientos();else G.e++;
-  ses.set('sala',{room,pt,G,asi,P:P.map(({name,token})=>({name,token}))});
+  ses.set('sala',{room,pt,G,asi,dronFijo,P:P.map(({name,token})=>({name,token}))});
   if(room!==MESA)loc.set('sala',{...ses.get('sala'),t:Date.now()});
   P.forEach((p,i)=>{if(i&&p.conn?.open)p.conn.send({t:'state',me:i,s:vista(i)})});take(vista(0));
 }
-function repartirAsientos(){const n=P.length,ok=i=>i<n;let [a,b]=asi;if(!ok(a))a=b===0?1:0;if(b===a||!ok(b))b=a===0?1:0;return [a,b]}
+function repartirAsientos(){const n=P.length,u=asi.slice();if(n<2)return [0,1,-1];if(n<3)u[2]=-1;
+  const libre=()=>{for(let i=0;i<n;i++)if(!u.includes(i))return i;return -1};
+  for(const k of[0,1])if(!(u[k]>=0&&u[k]<n)||k&&u[1]===u[0]){u[k]=-2;let i=libre();if(i<0){i=u[2];u[2]=-1}u[k]=i}
+  if(!(u[2]<n)||u[2]===u[0]||u[2]===u[1])u[2]=-1;
+  if(u[2]<0)u[2]=dronFijo?-1:libre();
+  return u}
 function play(m){m.v=S.v;if(me===0)act(0,m);else if(conn?.open)conn.send(m)}
 
 // ---- relevo: cuando la red impide la conexión directa, los mensajes pasan por servidores MQTT públicos ----
@@ -429,7 +435,7 @@ async function abrirRelevo(anfitrion,f){if(rele){rele.renovar?.();return}
 
 // ---- conexión ----
 const link=()=>location.href.split('#')[0]+'#sala='+room;
-const ID=()=>'s3-l1-'+room;
+const ID=()=>'s3-l2-'+room;
 function net(t,ok){$('net-t').textContent=t;$('net').className='net'+(ok?' ok':'');$('w-s').textContent=t;$('j-s').textContent=t}
 function mkPeer(id,open){
   peer?.destroy();const p=peer=id?new Peer(id,{...SERVIDOR,token:pt}):new Peer(SERVIDOR);
@@ -494,15 +500,15 @@ function dial(){ // primero la vía directa; si en 3 segundos no abre, también 
 function valid(s,k){ // no confiar en lo que llega por la red
   const ent=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<b,col=c=>COLORS.includes(c),n=s?.names?.length;
   const ct=c=>c?.t==='A'?col(c.c):c?.t==='P'&&ent(c.i,0,6);
-  if(!Array.isArray(s?.names)||n<2||n>99||!ent(k,1,n)||!Array.isArray(s.on)||s.on.length!==n||!Array.isArray(s.seats)||s.seats.length!==2||!s.seats.every(i=>ent(i,0,99)))return false;
+  if(!Array.isArray(s?.names)||n<2||n>99||!ent(k,1,n)||!Array.isArray(s.on)||s.on.length!==n||!Array.isArray(s.seats)||s.seats.length!==3||!s.seats.every((i,k)=>ent(i,k===2?-1:0,99)))return false;
   if(s.phase==='lobby')return true;
-  const g=s.s;if(!['play','over'].includes(s.phase)||!g||!ent(g.depth,2,6)||![s.v,s.left,s.disc,g.turn,g.reshuffles].every(x=>ent(x,0,1e9))||!ent(s.seat,-1,2)||!s.seats.every(i=>i<n))return false;
+  const g=s.s;if(!['play','over'].includes(s.phase)||!g||!ent(g.depth,2,6)||![s.v,s.left,s.disc,g.turn,g.reshuffles].every(x=>ent(x,0,1e9))||!ent(s.seat,-1,3)||(g.tres===true)!==(s.seats[2]>=0)||!s.seats.every(i=>i<n))return false;
   const B=tablero(g.depth);
   const jug=e=>e&&ent(e.a,0,3)&&ent(e.turn,1,1e9)&&col(e.col)&&['avance','reinicio','meta','permuta','nulo'].includes(e.r?.kind)&&(e.r.kind!=='reinicio'||col(e.r.from))&&(e.r.kind==='permuta'?ent(e.perm,0,6):col(e.drone?e.die:e.card?.c));
   return COLORS.every(c=>ent(g.posn?.[c],0,B.n)&&Array.isArray(g.word?.[c])&&col(g.origin?.[c]))&&col(g.counter)&&ent(g.k,0,3)
     &&[0,1,2].map(a=>g.phi?.[a]).sort().join('')==='CMV'&&Array.isArray(g.log)&&g.log.length<=50&&g.log.every(jug)
     &&(s.seat<0?s.hand===null:Array.isArray(s.hand)&&s.hand.length<=3&&s.hand.every(ct))
-    &&(s.phase==='over')===!!g.over&&(!g.over||col(g.over.col)&&(g.over.winner==='drone'||ent(g.over.winner,0,2))&&g.log.length>0)}
+    &&(s.phase==='over')===!!g.over&&(!g.over||col(g.over.col)&&(g.over.winner==='drone'||ent(g.over.winner,0,3))&&g.log.length>0)}
 function lost(){if(!stop)net('Se cortó la conexión. Reintentando…')}
 let beat=Date.now();
 setInterval(()=>{ // latido y reconexión
@@ -526,8 +532,8 @@ const NS='http://www.w3.org/2000/svg';
 const el=(t,at,x)=>{const e=document.createElementNS(NS,t);for(const k in at)e.setAttribute(k,at[k]);if(x!=null)e.textContent=x;return e};
 const CV=c=>`var(--${COLORS.includes(c)?c:'ink'})`,NOMC={M:'magenta',C:'cian',V:'verde'};
 let sel=-1,abierta=false,det=false;
-const nm=a=>a===2?'Drone':S.names[S.seats[a]]??'Asiento libre';
-const Nm=a=>a===2?'El drone':nm(a);
+const nm=a=>a===2&&S.seats[2]<0?'Drone':S.names[S.seats[a]]??'Asiento libre';
+const Nm=a=>a===2&&S.seats[2]<0?'El drone':nm(a);
 const lleva=c=>[0,1,2].find(a=>S.s.phi[a]===c);
 const via=e=>e.drone?e.die:e.card?.c;
 const miTurno=()=>S?.phase==='play'&&S.seat>=0&&current(S.s)===S.seat;
@@ -536,11 +542,12 @@ const chip=c=>`<span class="sw" style="background:${CV(c)}"></span> ${c}`;
 function lobby(s){
   document.body.classList.remove('play');document.title='S3 en línea';
   $('lobby').hidden=false;$('game').hidden=true;$('l-new').hidden=true;$('l-wait').hidden=false;$('bdet').hidden=$('set').hidden=true;
-  const rol=i=>i===s.seats[0]?'juega con magenta':i===s.seats[1]?'juega con cian':'mira la partida';
+  const rol=i=>i===s.seats[0]?'juega con magenta':i===s.seats[1]?'juega con cian':i===s.seats[2]?'juega con verde':'mira la partida';
   $('who').innerHTML=s.names.map((n,i)=>`<li class="${s.on[i]?'':'off'}"><span>${esc(n)}${i===me?' (tú)':''} <small>${rol(i)}</small></span></li>`).join('');
   for(const i of['w-l','w-r','w-n','begin','opts'])$(i).hidden=me!==0;
   if(me){$('w-t').textContent=`Esperando a que ${s.names[0]} empiece`;return}
   for(const k of[0,1]){const e=$('st'+k);e.innerHTML=s.names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('')+(s.names.length<2?'<option value="1">Esperando a la otra persona</option>':'');e.value=s.seats[k]}
+  $('l-st2').hidden=s.names.length<3;$('st2').innerHTML='<option value="-1">El drone</option>'+s.names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');$('st2').value=s.seats[2];
   $('begin').disabled=s.names.length<2;
 }
 function take(s){
@@ -636,16 +643,16 @@ function pintar(){
   $('pl').innerHTML=S.names.map((n,i)=>`<li class="${S.on[i]?'':'off'}">${esc(n)}${S.on[i]?'':' (sin conexión)'}</li>`).join('');
   let t;
   if(s.over){const w=s.over.winner;t=w==='drone'?`El drone llegó a su hoja ${s.over.col}. Pierden los dos.`:room!==MESA&&w===S.seat?`¡Ganaste con ${s.over.col}!`:`${nm(w)} gana con ${s.over.col}`}
-  else t=isDrone(a)?`Le toca al drone, con ${s.phi[2]}`:miTurno()&&room!==MESA?`Te toca: llevas ${s.phi[a]}`:`Le toca a ${nm(a)}, con ${s.phi[a]}`;
+  else t=isDrone(a,s)?`Le toca al drone, con ${s.phi[2]}`:miTurno()&&room!==MESA?`Te toca: llevas ${s.phi[a]}`:`Le toca a ${nm(a)}, con ${s.phi[a]}`;
   $('msg').textContent=t;$('dot').style.background=CV(s.over?s.over.col:s.phi[a]);
   document.title=(miTurno()&&room!==MESA?'● Te toca · ':'')+'S3 en línea';
   ac.textContent='';
-  const juega=room===MESA||S.seat>=0,tapada=room===MESA&&!s.over&&!isDrone(a)&&!abierta;
+  const juega=room===MESA||S.seat>=0,tapada=room===MESA&&!s.over&&!isDrone(a,s)&&!abierta;
   if(tapada)ac.append(p('Pasa el aparato antes de mostrar las cartas.'),bt(`Mostrar la mano de ${nm(a)}`,()=>{abierta=true;pintar()}));
   else{
     if(S.hand&&!(room===MESA&&s.over)){const h=document.createElement('div');h.className='hand';S.hand.forEach((c,i)=>h.append(carta(c,i,miTurno())));ac.append(h)}
     if(s.over){if(juega)ac.append(bt('Otra partida',()=>play({t:'new'})));if(me===0&&room!==MESA)ac.append(bt('Cambiar jugadores o tablero',volverSala,true))}
-    else if(isDrone(a)&&juega)ac.append(bt('Tirar el dado del drone',()=>play({t:'roll'})));
+    else if(isDrone(a,s)&&juega)ac.append(bt('Tirar el dado del drone',()=>play({t:'roll'})));
     else if(miTurno()){const c=S.hand[sel];ac.append(bt(c?`Jugar ${c.t==='A'?'avanzar por '+c.c:PERM_NAME[c.i]}`:'Elige una carta',c?jugar:null))}
     else ac.append(p(juega?`Esperando la jugada de ${nm(a)}.`+(S.on[S.seats[a]]?'':' Perdió la conexión; su mano está guardada.'):'Estás mirando la partida.'));
   }
@@ -673,7 +680,7 @@ $('set').onclick=()=>$('aj').showModal();$('aj-x').onclick=()=>$('aj').close();$
 for(const i of['aj','dlg','sal'])$(i).addEventListener('click',e=>{if(e.target===$(i))$(i).close()});
 function volverSala(){$('aj').close();if(me||room===MESA)return;G=null;depurar();push();scrollTo(0,0)}
 $('fin').onclick=volverSala;
-for(const k of[0,1])$('st'+k).onchange=e=>{const v=+e.target.value;if(asi[1-k]===v)asi[1-k]=asi[k];asi[k]=v;push()};
+for(const k of[0,1,2])$('st'+k).onchange=e=>{const v=+e.target.value,o=asi.indexOf(v);if(k===2)dronFijo=v<0;if(v>=0&&o>=0)asi[o]=asi[k];asi[k]=v;push()};
 $('o-dep').value=[2,3,4,5].includes(loc.get('dep'))?loc.get('dep'):3;$('o-dep').onchange=e=>loc.set('dep',+e.target.value);
 $('begin').onclick=()=>{if(P.filter(here).length<2)return;deal(+$('o-dep').value);push()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);$('copy').textContent='Copiado'}catch(e){$('link').select();$('copy').textContent='Cópialo a mano'}setTimeout(()=>$('copy').textContent='Copiar enlace',2500)};
@@ -686,19 +693,20 @@ $('sal-no').onclick=()=>$('sal').close();$('sal-si').onclick=irMenu;
 
 // ---- entrada ----
 function esperar(){document.body.classList.add('sala');$('l-new').hidden=true;$('l-wait').hidden=false;$('link').value=link();host()}
-$('nm').value=clean(loc.get('nombre'));$('nm2').value=clean(loc.get('nombre2'));
+$('nm').value=clean(loc.get('nombre'));$('nm2').value=clean(loc.get('nombre2'));$('nm3').value=clean(loc.get('nombre3'));
 if(!$('nm').value)try{$('nm').value=clean(JSON.parse(localStorage.getItem('set2-nombre')))}catch(e){} // el nombre ya usado en SET
 const inv=/^#sala=([a-z0-9]{12})$/.exec(location.hash)?.[1],saved=ses.get('sala');
+const alDia=()=>{for(const l of[asi,G?.seats])if(l&&l.length<3)l[2]=-1}; // salas guardadas antes de que pudieran jugar tres
 const enMesa=()=>{room=MESA;document.body.classList.add('sala');net('En este aparato',true)};
 const nick=()=>{const n=clean($('nm').value);if(!n){$('nm').focus();$('l-p').textContent='Escribe tu nombre para empezar.';return null}loc.set('nombre',n);return myName=n};
 $('go').onclick=()=>{const n=nick();if(!n)return;
-  if(!inv){room=code();pt=code();P=[{name:n}];asi=[0,1];history.replaceState(null,'','#sala='+room);esperar();push()}
+  if(!inv){room=code();pt=code();P=[{name:n}];asi=[0,1,-1];history.replaceState(null,'','#sala='+room);esperar();push()}
   else{const t=loc.get('pase');token=t?.room===inv?t.token:code();loc.set('pase',{room:inv,token}); // recupera el asiento aunque se cierre la pestaña
     stop=false;ses.set('dentro',inv);$('go').disabled=true;$('l-p').textContent='';$('j-s').hidden=false;join()}};
-$('solo').onclick=()=>{const n=clean($('nm').value)||'Jugador 1',q=clean($('nm2').value)||'Jugador 2';if($('nm').value)loc.set('nombre',n);loc.set('nombre2',q);
-  P=[{name:n},{name:q===n?q.slice(0,18)+' 2':q}];asi=[0,1];history.replaceState(null,'','#mesa');enMesa();deal(+$('o-dep').value);push()};
-if(inv&&saved?.room===inv){room=inv;pt=saved.pt;P=saved.P;G=saved.G;asi=saved.asi;if(!G)depurar();esperar();push()} // quien creó la sala recargó la página
-else if(location.hash==='#mesa'&&saved?.room===MESA&&saved.G){P=saved.P;G=saved.G;asi=saved.asi;enMesa();push()}
+$('solo').onclick=()=>{const n=clean($('nm').value)||'Jugador 1',q=clean($('nm2').value)||'Jugador 2';const z=clean($('nm3').value);if($('nm').value)loc.set('nombre',n);loc.set('nombre2',q);loc.set('nombre3',z);
+  const l=[n,q===n?q.slice(0,18)+' 2':q];if(z)l.push(l.includes(z)?z.slice(0,18)+' 3':z);P=l.map(name=>({name}));asi=[0,1,z?2:-1];history.replaceState(null,'','#mesa');enMesa();deal(+$('o-dep').value);push()};
+if(inv&&saved?.room===inv){room=inv;pt=saved.pt;P=saved.P;G=saved.G;asi=saved.asi;dronFijo=!!saved.dronFijo;alDia();if(!G)depurar();esperar();push()} // quien creó la sala recargó la página
+else if(location.hash==='#mesa'&&saved?.room===MESA&&saved.G){P=saved.P;G=saved.G;asi=saved.asi;alDia();enMesa();push()}
 else if(inv){me=1;room=inv;document.body.classList.add('sala');$('l-solo').hidden=true;$('l-t').textContent='Te invitaron a jugar S3';$('l-p').textContent='Escribe tu nombre y entra a la sala.';$('go').textContent='Entrar';
   const v=loc.get('sala');if(v?.room===inv){$('mine').hidden=false;$('mine').onclick=()=>{ses.set('sala',v);location.reload()}}
   else if(ses.get('dentro')===inv&&$('nm').value)$('go').click()}

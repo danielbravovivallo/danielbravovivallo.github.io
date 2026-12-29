@@ -18,7 +18,7 @@ Para jugar a distancia, crea una sala y envía el enlace: caben hasta 8 personas
 
 ![](images/juego-s3.svg){.db-figure fig-alt="Tablero de S3: un triángulo central con tres ramas de triángulos, aristas magenta, cian y verde, y hojas de esos colores en las puntas"}
 
-Juegan tres personas entre sí, o dos contra un drone. Cada quien lleva un color y gana si conduce su ficha hasta una hoja de ese color, pero las cartas de permutación, los elementos de $S_3$, cambian quién lleva cada uno. Si juega el drone y llega primero, pierden ambas personas.
+Juegan tres personas entre sí, dos contra un drone o una contra dos drones. Cada quien lleva un color y gana si conduce su ficha hasta una hoja de ese color, pero las cartas de permutación, los elementos de $S_3$, cambian quién lleva cada uno. Si un drone llega primero, pierden las personas.
 
 Crea una sala y envía el enlace para jugar a distancia, desde el computador o el celular. También se puede jugar en un solo aparato.
 

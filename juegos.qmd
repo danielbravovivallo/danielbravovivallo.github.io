@@ -13,3 +13,13 @@ Para jugar a distancia, crea una sala y envía el enlace: caben hasta 8 personas
 [Jugar SET en línea](juegos/set/index.html){.btn .btn-primary}
 
 [Ver la versión de seis atributos y 729 cartas](juegos/set/index.html#seis)
+
+## S3 en línea
+
+![](images/juego-s3.svg){.db-figure fig-alt="Tablero de S3: un triángulo central con tres ramas de triángulos, aristas magenta, cian y verde, y hojas de esos colores en las puntas"}
+
+Dos personas juegan contra un drone. Cada quien lleva un color y gana si conduce su ficha hasta una hoja de ese color, pero las cartas de permutación, los elementos de $S_3$, cambian quién lleva cada uno. Si el drone llega primero, pierden los dos.
+
+Crea una sala y envía el enlace para jugar a distancia, desde el computador o el celular. También se puede jugar en un solo aparato.
+
+[Jugar S3 en línea](juegos/s3/index.html){.btn .btn-primary}

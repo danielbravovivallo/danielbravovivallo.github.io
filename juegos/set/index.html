@@ -123,7 +123,7 @@ body.play .net{padding-top:6px;font-size:14px}body.play #game .main{margin-top:6
 body.play #msg{font-size:21px}body.play .hint{font-size:15px;min-height:2.9em;line-height:1.4}body.play .score b{font-size:23px}body.play .score{font-size:14px}
 body.play #table{gap:6px}
 .gf .card{width:92px}body.play nav{flex-wrap:nowrap}body.play h1{white-space:nowrap}body.play .lg{display:none}body.play .sm{display:inline}}
-#game.full .main{grid-template-columns:minmax(0,1fr)}#game.full #mapp{display:none}body.play.full .wrap{max-width:1600px}#table,#table.sq{margin-inline:auto;width:100%}
+#game.full .main{grid-template-columns:minmax(0,1fr)}#game.full #mapp{display:none}body.play.full .wrap{max-width:1600px}@media(min-width:901px){#game.full .pane.b{display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:repeat(4,auto) 1fr;gap:12px 28px;align-items:start}#game.full .pane.b>*{grid-column:1}#game.full #table{grid-column:2;grid-row:1/span 6}#game.full .top{display:grid;gap:14px}#game.full .gu fieldset{grid-template-columns:62px repeat(3,minmax(0,1fr));gap:4px;font-size:14px}#game.full .chip{font-size:13px;padding:2px}}@media(min-width:601px){body.play .wrap{padding-top:10px;padding-bottom:16px}body.play header{padding-bottom:8px}body.play h1{font-size:30px}body.play .net{padding-top:6px}body.play #game .main{margin-top:6px!important}body.play .pane{padding:12px 18px;gap:8px}body.play .hint{min-height:1.5em}}#table,#table.sq{margin-inline:auto;width:100%}
 #aj .set{display:grid;gap:12px;margin:14px 0 18px}#aj label:not(.chk){display:grid;gap:4px;font-size:16px;color:var(--muted)}#hostopts{display:grid;gap:12px}
 @keyframes no{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}.no{animation:no .12s 3}@media(prefers-reduced-motion:reduce){.no{animation:none}}
 </style>
@@ -345,7 +345,8 @@ function act(who,m){ // toda jugada pasa por aquí
     if(!s.every(i=>G.table.includes(i))){if(m.v!==G.v)G.ev={k:'late',who};else return}
     else if(third(s[0],s[1])===s[2]){
       P[who].sc++;G.line={who,s};G.ev={k:'set',who,s};const big=G.table.length>G.n;
-      for(const c of s){const i=G.table.indexOf(c);if(!big&&G.deck.length)G.table[i]=G.deck.pop();else G.table.splice(i,1)}
+      for(const c of s){const t=G.table;if(!big&&G.deck.length)t[t.indexOf(c)]=G.deck.pop();
+        else{while(s.includes(t.at(-1)))t.pop();const i=t.indexOf(c);if(i>=0)t[i]=t.pop()}} // las últimas ocupan los huecos y las demás no se mueven
       settle();
     }else{if(!G.o.coop&&(G.o.pen??true))P[who].sc--;G.ev={k:'bad',who,s}}
   }else if(m.t==='none'&&G.phase==='play'){
@@ -591,11 +592,11 @@ function draw(){if(!S)return;focusKeep(()=>{
 let vw=0,vh=0;
 function fit(){ // columnas y ancho del tablero para que quepa entero con las cartas más grandes posibles
   if(!S||S.phase==='lobby'||$('game').hidden)return;
-  const t=$('table'),W=t.parentElement.clientWidth-(innerWidth>600?38:22),gap=innerWidth>600?10:6,D=mz(),n=Math.max(S.table.length,D.n);
+  const t=$('table'),lado=!O.map&&innerWidth>900,W=t.parentElement.clientWidth-(innerWidth>600?38:22)-(lado?328:0),gap=innerWidth>600?10:6,D=mz(),n=Math.max(S.table.length,D.n);
   if(innerWidth!==vw||Math.abs(innerHeight-vh)>120){vw=innerWidth;vh=innerHeight}
-  const H=Math.max(230,vh-(t.getBoundingClientRect().top+scrollY)-(innerWidth>600?96:66)),sq=skin(D)==='nuevo',pad=sq?8:14,ex=t.classList.contains('vec')?17:0;
-  let b=[0,3];for(let c=3;c<=8;c++){const row=Math.ceil(n/c),h=(H-gap*(row-1))/row,w=Math.min((W-gap*(c-1))/c,sq?h-ex:(h-pad-ex)*120/76+pad);if(w>b[0]+.5)b=[w,c]}
-  const w=Math.max(b[0],Math.min(84,(W-gap*(b[1]-1))/b[1]));
+  const H=Math.max(230,vh-(t.getBoundingClientRect().top+scrollY)-(lado?30:innerWidth>600?96:66)),sq=skin(D)==='nuevo',pad=sq?8:14,ex=t.classList.contains('vec')?17:0;
+  let b=[0,3];for(const c of [D.n===16?4:3]){const row=Math.ceil(n/c),h=(H-gap*(row-1))/row,w=Math.min((W-gap*(c-1))/c,sq?h-ex:(h-pad-ex)*120/76+pad);if(w>b[0]+.5)b=[w,c]}
+  const w=Math.max(b[0],Math.min(sq?64:84,(W-gap*(b[1]-1))/b[1]));
   t.style.gridTemplateColumns=`repeat(${b[1]},minmax(0,1fr))`;t.style.maxWidth=Math.floor(w*b[1]+gap*(b[1]-1))+'px';
 }
 addEventListener('resize',()=>fit());

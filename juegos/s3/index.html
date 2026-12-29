@@ -99,7 +99,7 @@ section.pane[aria-label=Tablero]>:is(.msg,p){max-width:calc(100% - 122px)}#dial{
 <button class="btn ghost" id="last-r" hidden></button>
 <button class="btn ghost" id="mine" hidden>Yo creé esta sala: volver a abrirla</button>
 <p class="axes" id="j-s" hidden aria-live="polite"></p>
-<div id="l-solo" style="display:grid;gap:18px"><div class="solo"><h3>O juega contra dos drones</h3><label>Drone 1<select id="o-dr1"></select></label><label>Drone 2<select id="o-dr2"></select></label><label>Tamaño del tablero<select id="o-dep2"></select></label><button class="btn ghost" id="contra">Jugar contra los drones</button></div>
+<div id="l-solo" style="display:grid;gap:18px"><div class="solo"><h3>O juega contra dos drones</h3><label>Drone 1<select id="o-dr1"></select></label><label>Drone 2<select id="o-dr2"></select></label><label>Nivel de los drones<select class="o-niv"></select></label><label>Tamaño del tablero<select id="o-dep2"></select></label><button class="btn ghost" id="contra">Jugar contra los drones</button></div>
 <div class="solo"><h3>O jueguen en este mismo aparato</h3><p class="axes">Las cartas se tapan al pasar el turno.</p>
 <label>Nombre de la otra persona<input type="text" id="nm2" maxlength="20" autocomplete="off"></label><label>Nombre de la tercera (si lo dejas vacío, juega el drone)<input type="text" id="nm3" maxlength="20" autocomplete="off"></label><button class="btn ghost" id="solo">Jugar aquí</button></div></div>
 </section>
@@ -109,7 +109,7 @@ section.pane[aria-label=Tablero]>:is(.msg,p){max-width:calc(100% - 122px)}#dial{
 <div class="row" id="w-r"><button class="btn ghost" id="copy">Copiar enlace</button><button class="btn ghost" id="share" hidden>Compartir</button></div>
 <p id="w-s" class="axes" aria-live="polite"></p>
 <h3>En la sala</h3><ul id="who" aria-live="polite"></ul>
-<div class="opts" id="opts"><label>Parte con magenta y juega primero<select id="st0"></select></label><label>Parte con cian<select id="st1"></select></label><label id="l-st2">Parte con verde<select id="st2"></select></label><label id="l-dr3">Cómo juega el drone<select id="o-dr3"></select></label>
+<div class="opts" id="opts"><label>Parte con magenta y juega primero<select id="st0"></select></label><label>Parte con cian<select id="st1"></select></label><label id="l-st2">Parte con verde<select id="st2"></select></label><label id="l-dr3">Cómo juega el drone<select id="o-dr3"></select></label><label id="l-niv3">Nivel del drone<select class="o-niv"></select></label>
 <label id="l-dep">Tamaño del tablero<select id="o-dep"><option value="2">Chico, profundidad 2</option><option value="3" selected>Normal, profundidad 3</option><option value="4">Grande, profundidad 4</option><option value="5">Enorme, profundidad 5 (mejor en computador)</option></select></label><label>Tiempo por turno<select id="o-seg"></select></label></div>
 <button class="btn" id="begin">Empezar</button>
 <p class="axes" id="w-n">Deja esta página abierta: la partida vive en tu pantalla. Si la cierras, abre el mismo enlace en este navegador para recuperarla. Con dos personas, el tercer color lo lleva el drone; con tres, lo lleva la tercera. Si la tercera llega con la partida empezada, puede tomar el lugar del drone. Si entran más, miran sin ver las manos.</p>
@@ -127,7 +127,7 @@ section.pane[aria-label=Tablero]>:is(.msg,p){max-width:calc(100% - 122px)}#dial{
 </div>
 
 <dialog id="sal"><h2>¿Salir de la partida?</h2><p id="sal-p"></p><div class="row" style="margin-top:18px"><button class="btn" id="sal-no">Seguir aquí</button><button class="btn ghost" id="sal-si">Volver al menú</button></div><p style="margin-top:14px"><a href="../../juegos.html" style="color:var(--azul)">Ir a danielbravo.cl</a></p></dialog>
-<dialog id="aj"><h2>Ajustes</h2><label class="chk"><input type="checkbox" id="o-son">Sonidos</label><label id="l-seg2">Tiempo por turno<select id="o-seg2"></select></label><div id="hostb" hidden style="margin-top:14px"><p class="axes">Para cambiar quiénes juegan o el tamaño del tablero hay que terminar esta partida.</p><button class="btn ghost" id="fin">Terminar y volver a la sala</button></div><div style="text-align:right;margin-top:18px"><button class="btn" id="aj-x">Listo</button></div></dialog>
+<dialog id="aj"><h2>Ajustes</h2><label class="chk"><input type="checkbox" id="o-son">Sonidos</label><label id="l-seg2">Tiempo por turno<select id="o-seg2"></select></label><label id="l-niv2" style="margin-top:12px">Nivel de los drones<select class="o-niv"></select></label><div id="hostb" hidden style="margin-top:14px"><p class="axes">Para cambiar quiénes juegan o el tamaño del tablero hay que terminar esta partida.</p><button class="btn ghost" id="fin">Terminar y volver a la sala</button></div><div style="text-align:right;margin-top:18px"><button class="btn" id="aj-x">Listo</button></div></dialog>
 <dialog id="dlg"><h2>Cómo se juega</h2>
 <p><b>Gana quien, en su turno, lleva la ficha de su color a una hoja de ese mismo color.</b> Si un drone lo logra primero, pierden las personas.</p>
 <h3>El tablero</h3><p>De cada vértice interior salen tres aristas, una de cada color: magenta (M), cian (C) y verde (V). Las hojas son los círculos de las puntas. Hay una ficha por color, y parten del triángulo central.</p>
@@ -141,6 +141,7 @@ section.pane[aria-label=Tablero]>:is(.msg,p){max-width:calc(100% - 122px)}#dial{
 <li><b>Al azar.</b> Tiene tres cartas y juega una cualquiera.</li>
 <li><b>Corredor.</b> Juega la carta que lo deja más cerca de una hoja de su color, contando el color que llevaría después.</li>
 <li><b>Bloqueador.</b> Si puede ganar, gana. Si no, juega la carta que deja más lejos de su hoja a la persona más cercana.</li></ul>
+<p>El nivel dice cada cuánto el corredor y el bloqueador se equivocan y juegan una carta cualquiera: el distraído, 4 de cada 10 veces; el normal, 1 de cada 4; el preciso, nunca. Se puede cambiar en Ajustes durante la partida.</p>
 <h3>El turno es del color</h3><p>El turno pasa siempre de magenta a cian, de cian a verde y de verde a magenta, un color por jugada. Juega quien lleve ese color en ese momento.</p>
 <p>Por eso una permutación puede cambiar a quién le toca. Si llevas magenta y juegas una que te deja con cian, sigue cian: juegas otra vez.</p>
 <p>En el dial los colores están quietos y los nombres cambian de lugar. El sector del color en turno se va cubriendo con el tiempo.</p>
@@ -367,7 +368,7 @@ const ses=mk(()=>sessionStorage),loc=mk(()=>localStorage);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clean=s=>String(s??'').replace(/\s+/g,' ').trim().slice(0,20);
 const code=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')};
-const VER=8; // subir junto con version.json en cada publicación
+const VER=9; // subir junto con version.json en cada publicación
 const MAXP=8,MESA='mesa';
 let me=0,room=null,peer=null,conn=null,G=null,S=null,myName='',heard=0,token=null,stop=false;
 let pt=null; // clave que permite recuperar la sala en el servidor
@@ -380,6 +381,7 @@ const tablero=(m=>d=>m[d]??=buildBoard(d))({});
 // ---- árbitro: solo corre en la pantalla de quien crea la sala ----
 const SEG=[0,30,60,90,120],segs=()=>SEG.includes(loc.get('seg'))?loc.get('seg'):60;
 const criterio=k=>DRONES[loc.get(k)]&&loc.get(k)||(k==='dr1'?'corredor':k==='dr2'?'bloqueo':'dado'); // dr1 y dr2: a solas; dr3: el drone de las salas
+const NIVEL={distraido:.4,normal:.25,preciso:0},nivel=()=>Object.hasOwn(NIVEL,loc.get('niv'))?loc.get('niv'):'normal'; // con qué frecuencia un drone juega una carta cualquiera
 const gente=()=>G.seats.filter(i=>i>=0).length;
 function deal(depth,drones){
   if(room!==MESA){if(asi[2]>=0&&!(P[asi[2]]&&here(P[asi[2]])))asi[2]=-1;asi=repartirAsientos()} // quien llegó a mitad de partida entra en la siguiente
@@ -419,7 +421,7 @@ let ult=Date.now(),eraQ=null;
 setInterval(()=>{const ya=Date.now(),dt=ya-ult;ult=ya;if(me||!G||G.s.over)return;
   if(dV!==G.gid+G.v){dV=G.gid+G.v;dT=ya}
   const a=current(G.s),dk=G.s.drones[a];
-  if(dk&&dk!=='dado'){if(!parada()&&ya-dT>2200){usar(a,elegir(G.s,tablero(G.s.depth),a,G.hands[a],dk,[0,1,2].filter(x=>!G.s.drones[x])));G.v++;G.n++;G.t0=ya;push()}return} // los drones con cartas juegan solos
+  if(dk&&dk!=='dado'){if(!parada()&&ya-dT>2200){usar(a,elegir(G.s,tablero(G.s.depth),a,G.hands[a],Math.random()<NIVEL[nivel()]?'azar':dk,[0,1,2].filter(x=>!G.s.drones[x])));G.v++;G.n++;G.t0=ya;push()}return} // los drones con cartas juegan solos
   const q=quieta();if(q||dt>5000)G.t0+=dt; // en pausa, o la página estuvo dormida
   if(room!==MESA&&q!==eraQ||dt>5000){eraQ=q;push()}
   if(q||ya-G.t0<G.seg*1000+1000)return; // un segundo de gracia para jugadas en camino
@@ -627,7 +629,7 @@ function lobby(s){
   for(const i of['w-l','w-r','w-n','begin','opts'])$(i).hidden=me!==0;
   if(me){$('w-t').textContent=`Esperando a que ${s.names[0]} empiece`;return}
   for(const k of[0,1]){const e=$('st'+k);e.innerHTML=s.names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('')+(s.names.length<2?'<option value="1">Esperando a la otra persona</option>':'');e.value=s.seats[k]}
-  $('l-st2').hidden=s.names.length<3;$('st2').innerHTML='<option value="-1">El drone</option>'+s.names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');$('st2').value=s.seats[2];$('l-dr3').hidden=s.seats[2]>=0;
+  $('l-st2').hidden=s.names.length<3;$('st2').innerHTML='<option value="-1">El drone</option>'+s.names.map((n,i)=>`<option value="${i}">${esc(n)}</option>`).join('');$('st2').value=s.seats[2];$('l-dr3').hidden=$('l-niv3').hidden=s.seats[2]>=0;
   $('begin').disabled=s.names.length<2;
 }
 function take(s){
@@ -636,7 +638,7 @@ function take(s){
   const nueva=a?.gid!==s.gid,cambio=nueva||a.v!==s.v;
   if(cambio){sel=hov=-1;abierta=false;if(nueva)fresca=-1}
   const quien=cambio&&!nueva&&a.n+1===s.n?s.s.log.at(-1):null,mia=vuelo;vuelo=null;
-  document.body.classList.add('play');$('lobby').hidden=true;$('game').hidden=false;$('bdet').hidden=$('set').hidden=false;$('hostb').hidden=me!==0||room===MESA;$('l-seg2').hidden=me!==0;$('o-seg2').value=s.seg;
+  document.body.classList.add('play');$('lobby').hidden=true;$('game').hidden=false;$('bdet').hidden=$('set').hidden=false;$('hostb').hidden=me!==0||room===MESA;$('l-seg2').hidden=me!==0;$('l-niv2').hidden=me!==0||!s.s.drones.some(d=>d&&d!=='dado');$('o-seg2').value=s.seg;
   if(a?.phase!=='play'&&a?.phase!=='over'){scrollTo(0,0);awake()}
   pintar();
   if(quien){mover(a.s,quien);robo(quien,mia)}
@@ -831,6 +833,7 @@ for(const k of[0,1,2])$('st'+k).onchange=e=>{const v=+e.target.value,o=asi.index
 $('o-dep').value=[2,3,4,5].includes(loc.get('dep'))?loc.get('dep'):3;$('o-dep').onchange=e=>loc.set('dep',+e.target.value);
 for(const i of['o-seg','o-seg2']){$(i).innerHTML=SEG.map(x=>`<option value="${x}">${x?(x===60?'1 minuto':x===120?'2 minutos':x+' segundos')+', y se pierde el turno':'Sin límite'}</option>`).join('');$(i).value=segs();$(i).onchange=e=>{loc.set('seg',+e.target.value);$('o-seg').value=$('o-seg2').value=segs();if(G){G.seg=segs();push()}}}
 for(const k of['dr1','dr2','dr3']){const e=$('o-'+k);e.innerHTML=Object.entries({corredor:'Corredor: va a su hoja',bloqueo:'Bloqueador: te aleja de la tuya',azar:'Al azar: carta sin mirar',dado:'Dado: sin cartas'}).map(([v,t])=>`<option value="${v}">${t}</option>`).join('');e.value=criterio(k);e.onchange=()=>loc.set(k,e.value)}
+const nvs=document.querySelectorAll('.o-niv');for(const e of nvs){e.innerHTML='<option value="distraido">Distraído: se equivoca seguido</option><option value="normal">Normal: se equivoca a veces</option><option value="preciso">Preciso: nunca se equivoca</option>';e.value=nivel();e.onchange=()=>{loc.set('niv',e.value);nvs.forEach(x=>x.value=nivel())}}
 $('o-dep2').innerHTML=$('o-dep').innerHTML;$('o-dep2').value=$('o-dep').value;$('o-dep2').onchange=e=>{loc.set('dep',+e.target.value);$('o-dep').value=e.target.value};
 $('begin').onclick=()=>{if(P.filter(here).length<2)return;deal(+$('o-dep').value);push()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);$('copy').textContent='Copiado'}catch(e){$('link').select();$('copy').textContent='Cópialo a mano'}setTimeout(()=>$('copy').textContent='Copiar enlace',2500)};

@@ -100,7 +100,7 @@ input[type=text]{width:100%;min-height:46px;font-size:17px;padding:6px 12px;bord
 .net::before{content:"";width:9px;height:9px;transform:rotate(45deg);background:var(--rojo);flex:none}.net.ok::before{background:var(--verde)}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.last{grid-template-columns:repeat(3,48px) minmax(0,1fr)}.score{gap:6px 14px}.nine #table{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.sm{display:none}h1 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}h1 button:hover{color:var(--azul)}body.play h1 button::before,body.sala h1 button::before{content:"‹ ";color:var(--azul)}
+.sitio{display:inline-flex;align-items:center;min-height:44px;margin-top:-12px;font-size:16px;font-weight:600;color:var(--azul);text-decoration:none}.sitio:hover{text-decoration:underline}body.play .sitio{display:none}.sm{display:none}h1 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}h1 button:hover{color:var(--azul)}body.play h1 button::before,body.sala h1 button::before{content:"‹ ";color:var(--azul)}
 button,.card,.cell{touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #table.sq .card{padding:3px}.last .q{grid-column:span 1}
 summary h3{color:var(--ink)}summary::before{content:"";width:9px;height:9px;border:solid var(--azul);border-width:0 2px 2px 0;transform:rotate(-45deg);margin:0 14px 0 4px}details[open] summary::before{transform:rotate(45deg)}
@@ -132,6 +132,7 @@ body.play #table{gap:6px}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="defs"></defs></svg>
 <div class="wrap">
+<a class="sitio" href="../../juegos.html">‹ Juegos en danielbravo.cl</a>
 <header><h1><button id="home" title="Volver al menú inicial">SET en línea</button></h1><nav><button class="btn ghost" id="set">Ajustes</button><button class="btn ghost" id="help"><span class="lg">Cómo se juega</span><span class="sm">Ayuda</span></button></nav></header>
 
 <main id="lobby">
@@ -203,9 +204,10 @@ body.play #table{gap:6px}
 </div>
 
 <dialog id="sal">
-<h2>¿Volver al menú?</h2>
+<h2>¿Salir de la partida?</h2>
 <p id="sal-p"></p>
 <div class="row" style="margin-top:18px"><button class="btn" id="sal-no">Seguir aquí</button><button class="btn ghost" id="sal-si">Volver al menú</button></div>
+<p style="margin-top:14px"><a href="../../juegos.html" style="color:var(--azul)">Ir a danielbravo.cl</a></p>
 </dialog>
 
 <dialog id="aj">

@@ -99,6 +99,8 @@ body:not(.mapa) #pmap,body:not(.mapa) #moves,body:not(.codigos) .cod,body:not(.d
 .cuenta{display:flex;gap:6px 24px;flex-wrap:wrap;color:var(--muted)}.cuenta b{font:600 24px/1.1 var(--display);color:var(--ink);margin-right:4px}
 #msg{min-height:1.1em}#msg.no{color:light-dark(#c00000,#ff7a7a)}
 .nv{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;border:1px solid var(--azul);background:var(--tint);border-radius:10px;padding:8px 14px;margin-top:10px}
+.lk,#cs-a{border:0;background:none;padding:0;min-height:44px;font:600 16px var(--sans,inherit);color:var(--azul);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}.lk:hover,#cs-a:hover{text-decoration:underline}
+.cs{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;border-top:1px solid var(--rule);padding-top:14px}.cs p{margin:0}.ct{border:1px solid var(--rule);border-radius:10px;padding:7px;background:var(--bg)}.ct svg{display:block;width:100%}
 dialog h3{font:500 20px/1.1 var(--display);margin:22px 0 10px}.ops{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ops label:not(.chk){display:grid;gap:4px;font-size:15px;color:var(--muted);align-content:end}.ops select,.ops input[type=text]{width:100%;min-height:46px;font-size:16px;padding:4px 10px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
 .ops .todo{grid-column:1/-1}dialog .err{margin:12px 0 0}dialog .row{margin-top:20px}
 .vis{display:grid;gap:2px}.vis .chk{align-items:start;padding:6px 0;font-size:16px;line-height:1.35}.vis small{display:block;color:var(--muted);font-size:14px}
@@ -124,6 +126,8 @@ dialog h3{font:500 20px/1.1 var(--display);margin:22px 0 10px}.ops{display:grid;
 <div class="row" style="margin-top:auto">
 <button class="btn" id="mas" hidden>Con un disco más</button><button class="btn ghost" id="undo">Deshacer</button><button class="btn ghost" id="reset">Reiniciar</button><button class="btn ghost" id="step">Pista</button><button class="btn ghost" id="solve" hidden>Detener</button>
 </div>
+<div id="cset"><button class="lk" id="cs-v">Ver esta posición como carta de SET</button>
+<div class="cs" id="cs-c" hidden><div class="ct" id="cs-d"></div><div><p id="cs-t" aria-live="polite"></p><p class="note" id="cs-n"></p><a id="cs-a" href="../set/index.html#conexion">Por qué es lo mismo</a></div></div></div>
 </section>
 <section class="pane" id="pmap" aria-label="Mapa de estados">
 <div class="top"><h2>Mapa de estados</h2><button class="btn ghost" id="vista">Volver al cubo (3 discos)</button></div>
@@ -175,6 +179,7 @@ dialog h3{font:500 20px/1.1 var(--display);margin:22px 0 10px}.ops{display:grid;
 <label class="chk"><input type="checkbox" id="v-cubo"><span>Cubo y cubrimiento<small>El mapa doblado en F₃ⁿ. Con 3 estacas y de 2 a 6 discos distintos.</small></span></label>
 <label class="chk"><input type="checkbox" id="v-codigos"><span>Códigos de cada posición<small>Tres maneras de escribirla con números.</small></span></label>
 <label class="chk"><input type="checkbox" id="v-detalles"><span>Detalles<small>De dónde sale el óptimo y la lista de movidas.</small></span></label>
+<label class="chk"><input type="checkbox" id="v-carta"><span>Carta de SET<small>La carta que corresponde a cada posición. Con 4 discos distintos y 3 estacas.</small></span></label>
 <label class="chk"><input type="checkbox" id="zero" checked><span>Numerar los discos desde 0</span></label>
 </div>
 <div class="ops" style="margin-top:12px"><label>Velocidad de la animación<select id="speed"><option value="700">Lenta</option><option value="280" selected>Normal</option><option value="60">Rápida</option></select></label></div>
@@ -187,7 +192,8 @@ dialog h3{font:500 20px/1.1 var(--display);margin:22px 0 10px}.ops{display:grid;
 <ul><li><b>Ajustes.</b> Cambia los discos, las estacas y la regla. Si hay discos iguales, uno puede ir sobre otro. El óptimo se recalcula recorriendo todas las posiciones; es exacto.</li>
 <li><b>Mapa.</b> Cada punto es una posición y cada línea, una movida. Con 3 estacas y discos distintos aparece un triángulo de Sierpinski. Toca un punto y los discos viajan hasta él por el camino más corto.</li>
 <li><b>Cubo.</b> Cada posición es un vector (x<sub>0</sub>, …, x<sub>n−1</sub>) de F<sub>3</sub><sup>n</sup>, donde x<sub>i</sub> es la estaca del disco i. La animación dobla el Sierpinski hasta formar el cubo, sin cortar ninguna línea.</li>
-<li><b>Cubrimiento.</b> Olvidar el disco mayor lleva el mapa de n discos al de n − 1, tres posiciones sobre cada una.</li></ul>
+<li><b>Cubrimiento.</b> Olvidar el disco mayor lleva el mapa de n discos al de n − 1, tres posiciones sobre cada una.</li>
+<li><b>SET.</b> Con 4 discos hay 81 posiciones, tantas como cartas de SET, y se corresponden: el disco 0 da el número, el 1 el color, el 2 el relleno y el 3 la forma. <a href="../set/index.html#conexion" style="color:var(--azul)">Ver la conexión</a></li></ul>
 <div class="row"><button class="btn" id="close">Entendido</button></div></dialog>
 <script id="engine">
 // ---- motor: clase 0 = tamaño menor. Estado = número en base mixta, una cifra por tamaño ----
@@ -308,9 +314,9 @@ function frameStewart(mult,p){
 {
 const $=i=>document.getElementById(i),AB='ABCDE',LIMIT=1100000,MAPMAX=20000;
 const fmt=n=>n>=1e15?'≈ '+n.toExponential(1).replace('.',',').replace(/e\+(\d+)/,' × 10^$1'):n.toLocaleString('es-CL');
-const VER=1; // subir junto con version.json en cada publicación
+const VER=2; // subir junto con version.json en cada publicación
 const clasica=n=>Array.from({length:n},(_,i)=>i+1).join(',');
-const V={mapa:0,cubo:0,codigos:0,detalles:0};let no='';
+const V={mapa:0,cubo:0,codigos:0,detalles:0,carta:0};let no='';
 const PRE=[['Mezcla de 8 discos','1,2,3,3,3,4,4,5'],['Torre doble','1,1,2,2,3,3,4,4'],['Pesada arriba','1,1,1,1,2,3'],['Pesada abajo','1,2,3,3,3,3'],['Todos iguales','1,1,1,1,1,1']];
 const INI={discs:clasica(4),p:3,rule:'free',lab:0,ini:'t',goal:2,start:0,from1:0};let cfg={...INI};let TP;const nm=c=>cfg.from1?vals[c]:c;
 let sp,vals,D,C,far,goal,cur,st,hist,up=-1,timer=0,queue=[],els=[],hoverMove=-1;
@@ -415,7 +421,7 @@ function render(){
   $('log').scrollTop=1e6;
   explain();
   best=showB?optimal(cur).pts.map(proj):[];paint();
-  guarda();
+  carta();guarda();
 }
 const vec=a=>'('+a.join(', ')+')',topv=t=>vec(t.map(c=>c<sp.K?nm(c):'∅'));
 function full(S,s){const a=[];for(let c=0;c<S.K;c++){const x=addr(S,c,s);a.push(S.lab?x:x.replace(/./g,l=>AB.indexOf(l)))}return vec(a)}
@@ -684,6 +690,19 @@ $('fgo').onclick=runFold;$('mode').onchange=e=>{cancelAnimationFrame(foldRaf);fo
 $('t-ban').onchange=paint;$('t-sep').onchange=()=>setFold(fold,1);
 $('vista').onclick=()=>change({discs:'1,2,3',p:3,goal:2,lab:0,start:null});
 $('zero').onchange=e=>{cfg.from1=e.target.checked?0:1;drawDiscs0();setStacks();render()};$('t-dist').onchange=drawBase;
+// ---- la posición como carta de SET: el disco j es la coordenada x_j del mazo clásico ----
+const CS={v:[['1 figura','2 figuras','3 figuras'],['azul','verde','rojo'],['vacío','rayado','sólido'],['rombo','óvalo','onda']],
+ p:['M0-27L13 0L0 27L-13 0Z','M-12-15A12 12 0 0 1 12-15V15A12 12 0 0 1-12 15Z','M-5-26C10-30 15-17 9-6C5 2 8 7 11 14C14 24 3 29-5 26C-14 22-13 12-8 3C-4-4-8-9-11-15C-14-21-10-25-5-26Z']};
+const conSet=()=>sp.p===3&&sp.K===4&&sp.N===81;
+function carta(){
+  const ok=conSet();$('cset').hidden=!ok;$('cs-v').hidden=!!V.carta;$('cs-c').hidden=!V.carta;if(!ok||!V.carta)return;
+  const x=coords(sp,cur),c=['azul','verde','rojo'][x[1]],f=['none','url(#cs-h)',`var(--${c})`][x[2]];let g='';
+  for(let j=0;j<=x[0];j++)g+=`<path transform="translate(${60+(j-x[0]/2)*34} 38)" d="${CS.p[x[3]]}" style="fill:${f};stroke:var(--${c});stroke-width:3"/>`;
+  $('cs-d').innerHTML=`<svg viewBox="0 0 120 76" aria-hidden="true"><defs><pattern id="cs-h" width="6" height="5" patternUnits="userSpaceOnUse"><rect width="6" height="1.9" style="fill:var(--${c})"/></pattern></defs>${g}</svg>`;
+  $('cs-t').innerHTML=`<b>(${x.join(', ')})</b>: ${CS.v.map((v,j)=>v[x[j]]).join(', ')}.`;
+  const m=hist.at(-1);$('cs-n').textContent=m?`Moviste el disco ${nm(m[2])}: solo cambió ${['el número','el color','el relleno','la forma'][m[2]]}.`:'Cada movida cambia un solo atributo.';
+  $('cs-a').href='../set/index.html#conexion='+cur+(cur===goal?'':','+goal)}
+$('cs-v').onclick=()=>ver('carta',1);
 // ---- panel de ajustes ----
 function ver(k,v){V[k]=v?1:0;if(k==='cubo'&&v)V.mapa=1;if(k==='mapa'&&!v)V.cubo=0;if(k==='codigos'&&!v)$('t-tops').checked=false;clases();build({...cfg},hist.map(x=>[x[0],x[1]]))}
 function clases(){for(const k in V){document.body.classList.toggle(k,!!V[k]);$('v-'+k).checked=!!V[k]}$('bmap').setAttribute('aria-pressed',!!V.mapa)}
@@ -707,8 +726,12 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change',retheme);
 const build0=build;build=function(c,m){const ok=build0(c,m);if(ok){both(()=>P.cv.style.touchAction=rot()?'none':'pan-y');drawBase()}return ok};
 let G=null;try{G=JSON.parse(localStorage.getItem('hanoi'))}catch(e){}
 colors();if(G&&G.V)for(const k in V)V[k]=G.V[k]?1:0;clases();
-let ok=false;try{ok=!!(G&&G.cfg&&build({...INI,...G.cfg},G.moves))}catch(e){}
-if(!ok)build({...INI},[]);
+// #carta muestra la carta de SET; #carta=n parte de esa posición
+const hc=/^#carta(?:=(\d+))?$/.exec(location.hash);let ok=false;
+if(hc){V.carta=1;clases();history.replaceState(null,'',location.pathname+location.search);
+  const n=hc[1]==null?-1:+hc[1];if(n>=0&&n<81)ok=build({...INI,ini:n?'r':'t',start:n,goal:n===80?1:2},[])}
+if(!ok)try{ok=!!(G&&G.cfg&&build({...INI,...G.cfg},G.moves))}catch(e){}
+if(!ok||hc&&!conSet())build({...INI},[]);
 for(const x of PAN)size.observe(x.box);alto.observe($('board'));
 }
 </script>

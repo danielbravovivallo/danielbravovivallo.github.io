@@ -12,6 +12,10 @@ Para jugar a distancia, crea una sala y envía el enlace: caben hasta 8 personas
 
 [Jugar SET en línea](juegos/set/index.html){.btn .btn-primary}
 
+Las 81 cartas del clásico son también las 81 posiciones de la Torre de Hanoi con 4 discos: cada disco es una coordenada en $\mathbb{F}_3^4$. Se puede jugar SET con esas posiciones como cartas.
+
+[Ver la conexión entre SET y Hanoi](juegos/set/index.html#conexion)
+
 [Ver la versión de seis atributos y 729 cartas](juegos/set/index.html#seis)
 
 ## S3 en línea
@@ -33,3 +37,5 @@ Hay que llevar la torre de una estaca a otra, moviendo un disco a la vez y sin p
 En los ajustes se puede cambiar el número de estacas, repetir discos o probar otras reglas. También se puede ver el mapa de todas las posiciones, que con tres estacas es un triángulo de Sierpinski, y doblarlo hasta formar un cubo en $\mathbb{F}_3^n$.
 
 [Jugar Torres de Hanoi](juegos/hanoi/index.html){.btn .btn-primary}
+
+[Jugar viendo cada posición como carta de SET](juegos/hanoi/index.html#carta)

@@ -111,12 +111,15 @@ summary h3{color:var(--ink)}summary::before{content:"";width:9px;height:9px;bord
 .chip[aria-pressed=true]{border-color:var(--azul);box-shadow:0 0 0 1.5px var(--azul);background:var(--tint)}
 .gf{display:flex;gap:14px;align-items:center}.gf .card{width:120px;cursor:default}
 .solo{display:grid;gap:10px;border-top:1px solid var(--rule);padding-top:16px}
-#seis .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:620px}
-#seis .card{cursor:default}
+#seis .three,#cone .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:620px}
+#seis .card,#cone .card{cursor:default}
 .at{display:grid;grid-template-columns:78px repeat(3,minmax(0,1fr)) 82px;gap:6px;align-items:center;font-size:15px;max-width:760px}
 .at span.v{text-align:center}.at .ig{color:var(--muted)}.at .di{color:var(--azul);font-weight:600}
 #m24{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
-#seis section{margin-top:26px;display:grid;gap:14px}
+#seis section,#cone section{margin-top:26px;display:grid;gap:14px}
+#cone p,.lado{max-width:680px}#cone h3{margin:0 0 6px}#cone a.btn{text-decoration:none;display:inline-flex;align-items:center}dialog a,.axes a,.why a,#cone .abre a{color:var(--azul)}
+#c-v{display:grid;gap:14px}#c-v h3{font-size:18px}.abre{margin-top:4px;font-size:15px;text-align:center}.abre a{display:inline-flex;min-height:44px;align-items:center}
+.lado{display:grid;gap:12px;align-content:start}.dos{display:grid;gap:26px}@media(min-width:901px){.dos{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px}}
 @media(max-width:600px){
 #m24{grid-template-columns:repeat(4,minmax(0,1fr))}.at{grid-template-columns:62px repeat(3,minmax(0,1fr)) 64px;gap:4px;font-size:13px}.at .chip{font-size:13px}
 body.play .wrap{padding-top:8px}body.play header{padding-bottom:6px;flex-wrap:nowrap}body.play h1{font-size:22px}body.play header .btn{min-height:36px;padding:4px 14px;font-size:15px}
@@ -160,6 +163,7 @@ body.play #table{gap:6px}
 <button class="btn ghost" id="mine" hidden>Yo creé esta sala: volver a abrirla</button>
 <p class="axes" id="j-s" hidden aria-live="polite"></p>
 <div class="solo" id="l-solo"><h3>O juega sin compañía</h3><label id="l-pace">Ritmo del robot<select id="o-pace"><option value="90">Tranquilo, cerca de 1 min y medio por set</option><option value="45">Medio, cerca de 45 s</option><option value="20">Rápido, cerca de 20 s</option></select></label><button class="btn ghost" id="solo">Jugar contra el robot</button></div>
+<p class="axes" id="l-con">Cada carta es también una posición de la Torre de Hanoi. <a href="#conexion">Ver la conexión</a></p>
 </section>
 <section class="lob" id="l-wait" hidden>
 <h2 id="w-t">Envía este enlace</h2>
@@ -181,6 +185,21 @@ body.play #table{gap:6px}
 <p>Con 24 cartas se esperan 2,78 sets en promedio, lo mismo que con 12 cartas en el clásico. Pero para asegurar uno harían falta 113 cartas, contra 21 en el clásico y 46 con cinco atributos.</p>
 <p id="m-s" aria-live="polite"></p><div id="m24"></div>
 <div class="row"><button class="btn" id="m-f">Mostrar un set</button><button class="btn ghost" id="m-n">Otra mesa</button><button class="btn ghost" id="s-back">Volver al juego</button></div></section>
+</main>
+
+<main id="cone" hidden>
+<section><h2>Una carta, varias maneras de verla</h2>
+<p>Las 81 cartas son los puntos de F₃⁴, es decir, los vectores (x₀, x₁, x₂, x₃) con entradas 0, 1 o 2. Los símbolos son una manera de dibujarlos. La Torre de Hanoi con 4 discos es otra: x<sub><i>i</i></sub> es la estaca del disco <i>i</i>, contando desde el menor, y las estacas A, B y C son 0, 1 y 2.</p>
+<div class="dos"><div id="c-v"></div>
+<div class="lado"><h3>Por qué es un set</h3><p>Tres cartas forman un set si suman 0 en F₃⁴. En Hanoi: <b>cada disco está en la misma estaca en las tres, o pasa por las tres.</b></p>
+<div class="at" id="c-at" aria-live="polite"></div>
+<p class="axes">Toca una estaca de las cartas 1 o 2 para cambiarla. La 3 se completa sola.</p>
+<div class="row"><button class="btn" id="c-r">Otro set al azar</button><button class="btn ghost" id="c-t">Las tres torres</button></div></div></div></section>
+<section><h2>La regla de Hanoi también es un set</h2>
+<p>Una movida cambia una sola coordenada. El disco <i>i</i> puede pasar de la estaca <i>a</i> a la estaca <i>b</i> solo si todos los menores están en la tercera, <i>c</i> = −(<i>a</i> + <i>b</i>). Es la misma cuenta que completa un set, ahora con estacas en F₃.</p>
+<div class="row"><a class="btn ghost" id="c-h" href="../hanoi/index.html#carta">Jugar Hanoi viendo la carta</a></div></section>
+<section><h2>A jugar</h2><p>La partida es la de siempre, con otro dibujo. Contar discos y saber cuál es cuál es parte del desafío.</p>
+<div class="row"><button class="btn" id="c-j">Jugar SET con cartas de Hanoi</button><button class="btn ghost" id="c-b">Volver al menú</button></div></section>
 </main>
 
 <main id="game" hidden>
@@ -214,6 +233,8 @@ body.play #table{gap:6px}
 <h2>Ajustes</h2>
 <div class="set"><h3>Tu pantalla</h3>
 <label id="l-skin">Ver las cartas como<select id="o-skin"></select></label>
+<div id="l-dc" hidden><label class="chk"><input type="checkbox" id="o-dc">Un color por disco</label>
+<p class="why">Cada disco es una coordenada. <a href="#conexion" target="_blank">Ver la conexión</a></p></div>
 <label class="chk"><input type="checkbox" id="o-son">Sonidos</label>
 <label class="chk"><input type="checkbox" id="o-map">Mostrar el plano de puntos</label>
 <label class="chk"><input type="checkbox" id="o-vec">Mostrar coordenadas bajo cada carta</label>
@@ -233,7 +254,8 @@ body.play #table{gap:6px}
 <h3>Partida</h3>
 <ul><li>No hay turnos: quien vea un set toca sus tres cartas y gana 1 punto. Un error no cuesta nada, salvo que activen la opción de restar 1.</li>
 <li>Si crees que no hay ninguno, pulsa «No hay set». Si aciertas ganas 1 punto y se abren más cartas.</li>
-<li>En «Ajustes», cada persona elige cómo ver las cartas: con los símbolos clásicos, con los nuevos o solo como coordenadas. La mesa es la misma, así que se puede cambiar en plena partida y cada cual ver la suya.</li>
+<li>En «Ajustes», cada persona elige cómo ver las cartas: con los símbolos clásicos, con los nuevos, como Torres de Hanoi o solo como coordenadas. La mesa es la misma, así que se puede cambiar en plena partida y cada cual ver la suya.</li>
+<li><b>SET y Hanoi.</b> Las 81 cartas son también las 81 posiciones de la Torre de Hanoi con 4 discos. <a href="#conexion" target="_blank">Ver la conexión</a></li>
 <li><b>Carta oculta.</b> Si activas esta opción, se aparta una carta al azar antes de empezar y nadie la ve. Al final sobran algunas cartas sin sets, y cada persona tiene un intento para deducir la que falta. Se puede porque cada valor aparece la misma cantidad de veces en el mazo, y quitar un set no altera la cuenta módulo 3: asignando 0, 1 y 2 a los valores, cada atributo debe sumar 0 entre las que sobran y la oculta.</li>
 <li>Los navegadores se conectan directamente si la red lo permite, y entonces cada uno conoce la dirección IP del otro. Si no, las jugadas y los nombres pasan cifrados por servidores públicos de mensajes, que ven las direcciones IP, pero no el contenido.</li>
 <li>Quien crea la sala debe mantener la página abierta. Si sales un momento, por ejemplo para enviar el enlace, al volver se reconecta sola.</li>
@@ -292,7 +314,7 @@ for(const m of Object.values(MAZO))m.ids=TODAS.slice(0,3**m.k).filter(i=>!m.fijo
 const val=(d,sk,q,x)=>sk===d.sim?x:PASO[d.sim][q]?.[x]??x;
 const SUB='₀₁₂₃₄₅';
 // atributos según cómo se miran las cartas: [nombre, valores en el orden de la coordenada]
-const attrs=(d,sk)=>[...d.rol].map((q,j)=>sk==='coord'?['x'+SUB[j],['0','1','2']]:[SIM[sk][q][0],[0,1,2].map(x=>SIM[sk][q][1][val(d,sk,q,x)])]);
+const attrs=(d,sk)=>[...d.rol].map((q,j)=>sk==='hanoi'?['disco '+j,['A','B','C']]:sk==='coord'?['x'+SUB[j],['0','1','2']]:[SIM[sk][q][0],[0,1,2].map(x=>SIM[sk][q][1][val(d,sk,q,x)])]);
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const mk=s=>({get(k){try{return JSON.parse(s().getItem('set2-'+k))}catch(e){return null}},set(k,v){try{v==null?s().removeItem('set2-'+k):s().setItem('set2-'+k,JSON.stringify(v))}catch(e){}}});
 const ses=mk(()=>sessionStorage),loc=mk(()=>localStorage);
@@ -307,7 +329,16 @@ const TAM=[[[34,59,106],[20,38,79],[22,42,86]],[[32,54,83],[20,36,61],[22,40,74]
 // el triángulo se baja para que se vea centrado: por su alto si no hay marco, y algo menos dentro del marco
 const FIG=[(z,m)=>{const y=z*(m?.12:.25);return `M0 ${y-z}L${z*.866} ${y+z/2}H${-z*.866}Z`},z=>`M${-z} ${-z}H${z}V${z}H${-z}Z`,z=>`M0${-z}A${z} ${z} 0 1 1 0 ${z}A${z} ${z} 0 1 1 0${-z}Z`];
 const MAR=['M0-92A92 92 0 1 1 0 92A92 92 0 1 1 0-92Z','M-92-92H92V92H-92Z','M0-107L93-53.5V53.5L0 107L-93 53.5V-53.5Z'],RAYA=['','stroke-dasharray:15 10','stroke-dasharray:.1 11;stroke-linecap:round'];
+// carta = estado de Hanoi: x_j es la estaca del disco j, y el 0 es el menor. Sobre cada estaca, los mayores van abajo
+const DISCO=['--rojo','--verde','--azul','--muted','--n1'];
+function hanoi(i,k,num){
+  const v=V(i),h=k>4?10.5:13,X=q=>20.5+39.5*q,alto=[0,0,0];let g='';
+  for(let q=0;q<3;q++)g+=`<path d="M${X(q)} 7V69" style="stroke:var(--muted);stroke-width:1.6"/>`;
+  for(let j=k-1;j>=0;j--){const q=v[j],w=11+26*j/(k-1),y=69-h*++alto[q];
+    g+=`<rect x="${X(q)-w/2}" y="${y+.6}" width="${w}" height="${h-1.2}" rx="3.5" style="fill:var(${O.dc||num?DISCO[j]:'--azul'})"/>`+(num?`<text x="${X(q)}" y="${y+h/2+3.4}" text-anchor="middle" style="font:600 9.5px var(--sans);fill:var(--bg)">${j}</text>`:'')}
+  return `<svg viewBox="0 0 120 76" aria-hidden="true">${g}<path d="M1.5 69.6H118.5" style="stroke:var(--ink);stroke-width:1.6"/></svg>`}
 function svg(i,d=mz(),sk=skin(d)){
+  if(sk==='hanoi')return hanoi(i,d.k);
   const v=V(i),a={};[...d.rol].forEach((q,j)=>a[q]=sk==='coord'?v[j]:val(d,sk,q,v[j]));
   if(sk==='coord'){const t=v.slice(0,d.k);return `<svg viewBox="0 0 120 76" aria-hidden="true"><text x="60" y="49" text-anchor="middle" style="font:600 ${d.k>4?27:32}px var(--sans);letter-spacing:${d.k>4?5:7}px;fill:var(--ink)">${t.join('')}</text></svg>`}
   if(sk==='nuevo'){const {Q,C,F,S:f,M=0,L=0}=a,col=`var(--n${C})`,m=d.k>4,b=m?112:93,a4=m?112:116;
@@ -315,9 +346,9 @@ function svg(i,d=mz(),sk=skin(d)){
   const k=a.Q+1,col=`var(--${COL[a.C]})`,fill=['none',`url(#h${a.C})`,col][a.F];
   let g='';for(let j=0;j<k;j++)g+=`<path transform="translate(${60+(j-(k-1)/2)*34} 38)" d="${PATH[a.S]}" style="fill:${fill};stroke:${col};stroke-width:3"/>`;
   return `<svg viewBox="0 0 120 76" aria-hidden="true">${g}</svg>`}
-const name=(i,d=mz(),sk=skin(d))=>{const v=V(i);if(sk==='coord')return `(${v.slice(0,d.k).join(',')})`;
+const name=(i,d=mz(),sk=skin(d))=>{const v=V(i);if(sk==='coord')return `(${v.slice(0,d.k).join(',')})`;if(sk==='hanoi')return v.slice(0,d.k).map((x,j)=>`disco ${j} en ${'ABC'[x]}`).join(', ');
   return attrs(d,sk).map(([n,x],j)=>{const q=d.rol[j],w=x[v[j]];return q==='M'?'marco '+w:q==='L'?'línea '+w:q==='Q'&&sk==='clas'?(v[j]?w+' figuras':'1 figura'):w}).join(', ')};
-const skin=d=>{const k=O.skin?.[Object.keys(MAZO).find(x=>MAZO[x]===d)];return k==='coord'||(k==='clas'||k==='nuevo')&&d.k===4?k:d.sim};
+const skin=d=>{const k=O.skin?.[Object.keys(MAZO).find(x=>MAZO[x]===d)];return k==='coord'||k==='hanoi'||(k==='clas'||k==='nuevo')&&d.k===4?k:d.sim};
 const vec=i=>`(${V(i).slice(0,mz().k).join(',')})`;
 const weight=s=>{const a=V(s[0]),b=V(s[1]);return a.filter((x,i)=>x!==b[i]).length};
 function sets(t){const o=[],P=new Map(t.map((c,i)=>[c,i]));for(let i=0;i<t.length;i++)for(let j=i+1;j<t.length;j++){const c=third(t[i],t[j]);if(P.get(c)>j)o.push([t[i],t[j],c])}return o}
@@ -330,7 +361,7 @@ let me=0,room=null,peer=null,conn=null,G=null,S=null,myName='',sel=[],clue=[],he
 let pt=null; // clave que permite recuperar la sala en el servidor
 let P=[]; // solo en quien crea la sala: {name,token,sc,tried,conn,heard}; P[0] es esa persona
 const here=p=>p===P[0]||p.bot||!!p.conn?.open;
-const O=Object.assign({vec:false,third:false,son:true,map:innerWidth>900},loc.get('ver'));if(typeof O.skin!=='object')O.skin={};
+const O=Object.assign({dc:true,vec:false,third:false,son:true,map:innerWidth>900},loc.get('ver'));if(typeof O.skin!=='object')O.skin={};
 $('ex').innerHTML=[18,46,74].map(i=>`<div class="card">${svg(i,MAZO.clasica,'clas')}</div>`).join('');$('ex2').innerHTML=[0,91,182].map(i=>`<div class="card">${svg(i,MAZO.n5,'nuevo')}</div>`).join('');
 
 // ---- árbitro: solo corre en la pantalla de quien crea la sala ----
@@ -554,7 +585,7 @@ function take(s){if(s.phase==='lobby'){S=s;lobby(s);return}
   $('lobby').hidden=true;if($('game').hidden){$('game').hidden=false;document.body.classList.add('play');scrollTo(0,0)}awake();
   if(me===0&&$('opts').parentElement.id!=='hostopts'){$('hostopts').append(...$('opts').children);$('hostopts').append($('l-pace'))}
   $('hostb').hidden=me!==0;$('l-bot').hidden=room===ROBOT;if(was&&fresh)sound(s.ev,s);draw()}
-const WHY=s=>{const b=attrs(mz(),skin(mz())).map(a=>a[0]).filter((_,i)=>s.reduce((q,x)=>q+V(x)[i],0)%3);return `Falla en ${b.join(', ')}: hay dos iguales y una distinta.`};
+const WHY=s=>{const b=attrs(mz(),skin(mz())).map(a=>a[0]).filter((_,i)=>s.reduce((q,x)=>q+V(x)[i],0)%3);return `Falla en ${b.join(', ')}: ${skin(mz())==='hanoi'?'dos veces en una estaca y una en otra':'hay dos iguales y una distinta'}.`};
 function text(){
   const e=S.ev,y=e.who===me,o=S.names[e.who]??'',pt=S.o.coop;
   if(S.phase==='over'){
@@ -636,11 +667,12 @@ $('newg').onclick=()=>play({t:'new'});$('again').onclick=()=>{$('aj').close();se
 $('clue').onclick=()=>{const s=sets(S.table);if(!s.length){$('hint').textContent='Pista: no hay ningún set en la mesa.';return}
   let x=s.find(x=>clue.every(c=>x.includes(c)));if(!x){clue=[];x=s[0]}
   if(clue.length<2)clue.push(x.find(c=>!clue.includes(c)));draw();$('hint').textContent=clue.length===1?'Pista: esta carta está en un set.':'Pista: estas dos están en un set. ¿Cuál es la tercera?'};
-for(const k of['vec','third','son','map'])Object.assign($('o-'+k),{checked:O[k],onchange:e=>{O[k]=e.target.checked;loc.set('ver',O);if(k==='son'&&O.son)SON.ok();if(S&&S.phase!=='lobby')draw()}});
+for(const k of['dc','vec','third','son','map'])Object.assign($('o-'+k),{checked:O[k],onchange:e=>{O[k]=e.target.checked;loc.set('ver',O);if(k==='son'&&O.son)SON.ok();if(S&&S.phase!=='lobby')draw()}});
 $('mapb').onclick=()=>{$('o-map').checked=O.map=!O.map;loc.set('ver',O);draw()};
 const mazoKey=()=>S?.o?.deck||readOpt().deck;
-$('o-skin').onchange=e=>{O.skin[mazoKey()]=e.target.value;loc.set('ver',O);if(S&&S.phase!=='lobby')draw()};
-$('set').onclick=()=>{const D=MAZO[mazoKey()];$('o-skin').innerHTML=[...(D.k===4?[['clas','Símbolos clásicos']]:[]),['nuevo','Símbolos nuevos'],['coord','Solo coordenadas']].map(([v,t])=>`<option value="${v}">${t}</option>`).join('');$('o-skin').value=skin(D);$('aj').showModal()};
+const verDc=()=>{$('l-dc').hidden=$('o-skin').value!=='hanoi'};
+$('o-skin').onchange=e=>{O.skin[mazoKey()]=e.target.value;verDc();loc.set('ver',O);if(S&&S.phase!=='lobby')draw()};
+$('set').onclick=()=>{const D=MAZO[mazoKey()];$('o-skin').innerHTML=[...(D.k===4?[['clas','Símbolos clásicos']]:[]),['nuevo','Símbolos nuevos'],['hanoi','Torres de Hanoi'],['coord','Solo coordenadas']].map(([v,t])=>`<option value="${v}">${t}</option>`).join('');$('o-skin').value=skin(D);verDc();$('aj').showModal()};
 $('aj-x').onclick=()=>$('aj').close();$('aj').addEventListener('click',e=>{if(e.target===$('aj'))$('aj').close()});
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('link').value);$('copy').textContent='Copiado'}catch(e){$('link').select();$('copy').textContent='Cópialo a mano'}setTimeout(()=>$('copy').textContent='Copiar enlace',2500)};
 if(navigator.share){$('share').hidden=false;$('share').className='btn';$('w-r').prepend($('share'));$('share').onclick=()=>navigator.share({title:'SET en línea',text:'¿Jugamos SET?',url:$('link').value}).catch(()=>{})}
@@ -656,20 +688,22 @@ $('help').onclick=()=>$('dlg').showModal();$('close').onclick=()=>$('dlg').close
 // ---- entrada ----
 function waitRoom(){document.body.classList.add('sala');$('opts').append($('l-pace'));document.querySelector('#o-deck [value=n6]')?.remove();$('begin').before($('opts'));$('l-new').hidden=true;$('l-wait').hidden=false;$('link').value=link();host()}
 $('nm').value=clean(loc.get('nombre'));
-const inv=/^#sala=([a-z0-9]{12})$/.exec(location.hash)?.[1],saved=ses.get('sala'),seis=location.hash==='#seis';
+const inv=/^#sala=([a-z0-9]{12})$/.exec(location.hash)?.[1],saved=ses.get('sala'),seis=location.hash==='#seis',cone=/^#conexion(?:=(\d+)(?:,(\d+))?)?$/.exec(location.hash);
 const solo=()=>{document.querySelector('#o-deck [value=n6]')?.remove();room=ROBOT;net('Partida contra el robot',true)};
 $('o-bot').addEventListener('change',()=>{if(S?.phase==='lobby')lobby(S)});
 $('begin').onclick=()=>{if(P.filter(here).length<2&&!$('o-bot').checked)return;deal(readOpt());push()};
 if(seis)verSeis();
+else if(cone)verCone();
 else if(inv&&saved?.room===inv){ // quien creó la sala recargó la página
   room=inv;pt=saved.pt;P=saved.P;G=saved.G;if(!G)P=P.slice(0,1);waitRoom();push();
 }else if(location.hash==='#robot'&&saved?.room===ROBOT&&saved.G){P=saved.P;G=saved.G;solo();push()}
-else if(inv){me=1;room=inv;$('opts').hidden=$('l-solo').hidden=true;$('l-t').textContent='Te invitaron a jugar';$('l-p').textContent='Escribe tu nombre y entra a la sala.';$('go').textContent='Entrar';
+else if(inv){me=1;room=inv;$('opts').hidden=$('l-solo').hidden=$('l-con').hidden=true;$('l-t').textContent='Te invitaron a jugar';$('l-p').textContent='Escribe tu nombre y entra a la sala.';$('go').textContent='Entrar';
   const v=loc.get('sala');if(v?.room===inv){$('mine').hidden=false;$('mine').onclick=()=>{ses.set('sala',v);location.reload()}}}
-if(!inv&&!seis&&location.hash!=='#robot'){ // lo que quedó pendiente
+if(!inv&&!seis&&!cone&&location.hash!=='#robot'){ // lo que quedó pendiente
   const v=loc.get('sala'),b=$('last-r');
   if(saved?.room===ROBOT&&saved.G&&saved.G.phase!=='over'){b.hidden=false;b.textContent='Seguir la partida contra el robot';b.onclick=()=>{location.hash='robot'}}
   else if(v?.room&&Date.now()-(v.t||0)<432e5){b.hidden=false;b.textContent='Volver a tu última sala';b.onclick=()=>{ses.set('sala',v);location.hash='sala='+v.room}}}
+if(ses.get('jugar')){ses.set('jugar',null);$('l-con').innerHTML='Verás las cartas como Torres de Hanoi. Puedes cambiarlo en «Ajustes», incluso en plena partida.';$('l-t').after($('l-con'))}
 if(room||inv)document.body.classList.add('sala');
 const nick=()=>{const n=clean($('nm').value);if(!n){$('nm').focus();$('l-p').textContent='Escribe tu nombre para empezar.';return null}loc.set('nombre',n);return myName=n};
 $('go').onclick=()=>{const n=nick();if(!n)return;
@@ -693,6 +727,23 @@ function verSeis(){
   let n=0;$('m-f').onclick=()=>{const s=sets(mesa);mark=s[n++%s.length];dm()};
   $('m-n').onclick=nueva;$('s-back').onclick=()=>{location.hash=''};
   $('s-1').click();nueva()}
+
+// ---- la misma carta con distintos dibujos ----
+function verCone(){
+  const D=MAZO.clasica,ok=x=>x!=null&&+x<81;$('lobby').hidden=true;$('cone').hidden=false;$('help').hidden=$('set').hidden=true;document.body.classList.add('sala');
+  let a,b;const azar=()=>{a=R(81);do b=R(81);while(a===b)};azar();
+  if(ok(cone[1])){a=+cone[1];if(ok(cone[2]))b=+cone[2];while(a===b)b=R(81)}else{a=I([0,1,2,2]);b=I([0,2,0,2])}
+  // para mostrar otro ejemplo basta agregar una línea: [título, dibujo, descripción]
+  const VISTAS=[['Torres de Hanoi',i=>hanoi(i,4,true),i=>name(i,D,'hanoi')],['Coordenadas en F₃⁴',i=>svg(i,D,'coord'),i=>name(i,D,'coord')],['SET clásico',i=>svg(i,D,'clas'),i=>name(i,D,'clas')],['Símbolos nuevos',i=>svg(i,D,'nuevo'),i=>name(i,D,'nuevo')]];
+  const dr=()=>{const t=[a,b,third(a,b)],v=t.map(V);
+    $('c-v').innerHTML=VISTAS.map(([n,f,d],k)=>`<div><h3>${n}</h3><div class="three">${t.map(i=>`<div><div class="card" role="img" aria-label="${d(i)}">${f(i)}</div>${k?'':`<div class="abre"><a href="../hanoi/index.html#carta=${i}">Mover discos</a></div>`}</div>`).join('')}</div></div>`).join('');
+    $('c-at').innerHTML=['','Carta 1','Carta 2','Carta 3',''].map(x=>`<span class="v">${x}</span>`).join('')+[0,1,2,3].map(j=>{const e=v[0][j]===v[1][j];return `<span>Disco ${j}</span>${[0,1].map(q=>`<button class="chip" data-c="${q},${j}" aria-label="Carta ${q+1}, disco ${j} en ${'ABC'[v[q][j]]}. Cambiar">${'ABC'[v[q][j]]}</button>`).join('')}<span class="v">${'ABC'[v[2][j]]}</span><span class="${e?'ig':'di'}">${e?'la misma':'las tres'}</span>`}).join('')};
+  $('c-at').onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;const k=c.dataset.c,[q,j]=k.split(',').map(Number);
+    do{const v=V(q?b:a);v[j]=(v[j]+1)%3;q?b=I(v):a=I(v)}while(a===b);dr();$('c-at').querySelector(`[data-c="${k}"]`).focus()};
+  $('c-r').onclick=()=>{azar();dr()};$('c-t').onclick=()=>{a=0;b=40;dr()};
+  $('c-b').onclick=()=>{location.hash=''};
+  $('c-j').onclick=()=>{O.skin.clasica='hanoi';loc.set('ver',O);ses.set('jugar',1);location.hash=''};
+  dr()}
 addEventListener('hashchange',()=>location.reload());
 }
 </script>

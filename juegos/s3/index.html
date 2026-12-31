@@ -368,7 +368,7 @@ const ses=mk(()=>sessionStorage),loc=mk(()=>localStorage);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const clean=s=>String(s??'').replace(/\s+/g,' ').trim().slice(0,20);
 const code=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return [...a].map(x=>'abcdefghjkmnpqrstuvwxyz23456789'[x%31]).join('')};
-const VER=9; // subir junto con version.json en cada publicación
+const VER=10; // subir junto con version.json en cada publicación
 const MAXP=8,MESA='mesa';
 let me=0,room=null,peer=null,conn=null,G=null,S=null,myName='',heard=0,token=null,stop=false;
 let pt=null; // clave que permite recuperar la sala en el servidor
@@ -513,7 +513,10 @@ async function abrirRelevo(anfitrion,f){if(rele){rele.renovar?.();return}
 
 // ---- conexión ----
 const link=()=>location.origin.replace('null','file://')+location.pathname+'?v='+VER+'#sala='+room;
-const ID=()=>'s3-l3-'+room;
+// Al servidor de PeerJS va solo una huella del código de la sala, porque del código sale la clave del relevo.
+let sid=null;
+async function huella(){if(sid)return;try{sid=[...new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode('peer:'+room)))].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){sid=room}}
+const ID=()=>'s3-l4-'+sid;
 function net(t,ok){$('net-t').textContent=t;$('net').className='net'+(ok?' ok':'');$('w-s').textContent=t;$('j-s').textContent=t}
 function mkPeer(id,open){
   peer?.destroy();const p=peer=id?new Peer(id,{...SERVIDOR,token:pt}):new Peer(SERVIDOR);
@@ -528,19 +531,21 @@ function mkPeer(id,open){
   return p}
 function status(){const n=P.filter(here).length-1;
   if(!peer?.open&&!rele?.ok&&!n)net('Preparando la sala…');else net(n?`${n===1?'1 persona conectada':n+' personas conectadas'} contigo`:`Sala abierta. Esperando a que alguien entre. Relevos listos: ${rele?.ok||0} de ${RELEVOS.length}.`,true)}
-function host(){
-  net('Preparando la sala…');
+const MAXL=24; // tope de la lista: después, quien llega ocupa el lugar de alguien que ya se fue, y así entrar y salir muchas veces no arruina la sala
+const cupo=()=>P.findLastIndex((p,i)=>!here(p)&&!asi.includes(i)&&!G?.seats.includes(i));
+async function host(){
+  net('Preparando la sala…');await huella();
   mkPeer(ID(),()=>{status()});
   const atender=c=>{
     c.on('data',m=>{
       if(!m||typeof m!=='object')return;
       let p=P.find(p=>p.conn===c);
       if(m.t==='hi'&&!p){
-        if(m.ver!==VER){c.send({t:'ver',ver:VER});setTimeout(()=>c.close(),800);if(m.ver>VER)aviso('Hay una versión nueva de S3 y alguien no pudo entrar. Actualiza para que entre.',()=>recargar(m.ver));return}
+        if(m.ver!==VER){c.send({t:'ver',ver:VER});setTimeout(()=>c.close(),800);if(m.ver>VER)publicada().then(v=>{if(v>VER)aviso('Hay una versión nueva de S3 y alguien no pudo entrar. Actualiza para que entre.',()=>recargar(v))});return}
         const k=String(m.token||'').slice(0,40);if(!k)return;
         p=P.find((p,i)=>i&&p.token===k);
         if(!p&&P.filter(here).length>=MAXP){c.send({t:'full'});setTimeout(()=>c.close(),500);return}
-        if(!p){p={token:k};P.push(p)}
+        if(!p){p={token:k};const i=P.length<MAXL?-1:cupo();i<0?P.push(p):P[i]=p}
         const old=p.conn;if(old?.open){old.send({t:'moved'});setTimeout(()=>old.close(),500)}
         p.conn=c;p.heard=Date.now();
         const base=clean(m.name)||'Invitado';let n=base,q=2;while(P.some(x=>x!==p&&x.name===n))n=base+' '+q++;p.name=n;
@@ -553,8 +558,8 @@ function host(){
 function depurar(){const l=asi.map(i=>P[i]);P=P.filter(here);asi=l.map(p=>P.indexOf(p))} // en la sala de espera, quitar a quien se fue
 function gone(p){if(!p)return;p.conn=null;if(!G)depurar();push();status()}
 let intento=0,desde=0;
-function join(){
-  net('Buscando la sala…');desde=Date.now();abrirRelevo(false);
+async function join(){
+  net('Buscando la sala…');desde=Date.now();await huella();abrirRelevo(false);
   mkPeer(null,()=>dial());dial()}
 function dial(){ // primero la vía directa; si en 3 segundos no abre, también el relevo. Gana la primera que conecte.
   if(stop)return;
@@ -565,7 +570,7 @@ function dial(){ // primero la vía directa; si en 3 segundos no abre, también 
       conn=c;heard=Date.now();for(const x of cand)if(x!==c)x.close();
       c.send({t:'hi',name:myName,token,ver:VER})});
     c.on('data',m=>{if(c!==conn||!m)return;heard=Date.now();
-      if(m.t==='ver'){stop=true;$('go').disabled=false;if(m.ver>VER){if(location.search!=='?v='+m.ver)recargar(m.ver);else net('Tu página es de una versión anterior. Recárgala.')}else net('Quien creó la sala tiene una versión anterior. Pídele que recargue su página y vuelve a entrar.');return}
+      if(m.t==='ver'){stop=true;$('go').disabled=false;if(m.ver>VER)publicada().then(v=>v>VER&&location.search!=='?v='+v?recargar(v):net('Quien creó la sala usa otra versión de la página. Recarga la tuya.'));else net('Quien creó la sala tiene una versión anterior. Pídele que recargue su página y vuelve a entrar.');return}
       if(m.t==='full'||m.t==='moved'){stop=true;net(m.t==='full'?'La sala está llena.':'Abriste la sala en otra pestaña. Esta quedó detenida.');$('go').disabled=false}
       if(m.t==='state'&&valid(m.s,m.me)){me=m.me;desde=0;m.s.names=m.s.names.map(clean);net(`Conectado a la sala de ${m.s.names[0]}`,true);take(m.s)}});
     c.on('close',()=>{if(c===conn)lost()})};
@@ -872,6 +877,8 @@ addEventListener('hashchange',()=>location.reload());
 // ---- versión: que nadie quede con una copia antigua guardada por el navegador ----
 function aviso(t,f){$('nv-t').textContent=t;$('nv').hidden=false;$('nv-b').hidden=!f;$('nv-b').onclick=f}
 const recargar=v=>{const u=location.pathname+'?v='+v+location.hash;history.replaceState(null,'',u);location.reload()};
+// la versión publicada se lee siempre de este sitio, nunca de lo que diga otra persona de la sala
+const publicada=async()=>{try{const v=(await (await fetch('version.json?t='+Date.now(),{cache:'no-store'})).json()).v;return Number.isInteger(v)?v:0}catch(e){return 0}};
 let visto=0;
 async function revisar(){if(Date.now()-visto<60000)return;visto=Date.now();
   try{const v=(await (await fetch('version.json?t='+visto,{cache:'no-store'})).json()).v;if(!Number.isInteger(v)||v<=VER)return;

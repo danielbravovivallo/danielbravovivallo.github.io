@@ -39,3 +39,9 @@ En los ajustes se puede cambiar el número de estacas, repetir discos o probar o
 [Jugar Torres de Hanoi](juegos/hanoi/index.html){.btn .btn-primary}
 
 [Jugar viendo cada posición como carta de SET](juegos/hanoi/index.html#carta)
+
+## Privacidad
+
+En SET y S3, los navegadores de una misma sala se conectan directamente entre sí cuando la red lo permite. Por eso, quienes participan podrían ver la dirección IP de los demás. Conviene compartir el enlace solo con personas conocidas y usar un apodo en vez del nombre completo.
+
+Este sitio no guarda las partidas ni los nombres.

@@ -481,7 +481,10 @@ async function abrirRelevo(anfitrion,f){if(rele){rele.renovar?.();return}
 
 // ---- conexión ----
 const link=()=>location.href.split('#')[0]+'#sala='+room;
-const ID=()=>'set-l3-'+room;
+// Al servidor de PeerJS va solo una huella del código de la sala, porque del código sale la clave del relevo.
+let sid=null;
+async function huella(){if(sid)return;try{sid=[...new Uint8Array(await crypto.subtle.digest('SHA-256',enc.encode('peer:'+room)))].slice(0,16).map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){sid=room}}
+const ID=()=>'set-l4-'+sid;
 function net(t,ok){$('net-t').textContent=t;$('net').className='net'+(ok?' ok':'');$('w-s').textContent=t;$('j-s').textContent=t}
 function mkPeer(id,open){
   peer?.destroy();const p=peer=id?new Peer(id,{...SERVIDOR,token:pt}):new Peer(SERVIDOR);
@@ -496,8 +499,10 @@ function mkPeer(id,open){
   return p}
 function status(){const n=P.filter(p=>here(p)&&!p.bot).length-1;
   if(!peer?.open&&!rele?.ok&&!n)net('Preparando la sala…');else net(n?`${n===1?'1 persona conectada':n+' personas conectadas'} contigo`:`Sala abierta. Esperando a que alguien entre. Relevos listos: ${rele?.ok||0} de ${RELEVOS.length}.`,true)}
-function host(){
-  net('Preparando la sala…');
+const MAXL=24; // tope de la lista: después, quien llega ocupa el lugar de alguien que ya se fue, y así entrar y salir muchas veces no arruina la sala
+const cupo=()=>{const i=P.findLastIndex(p=>!here(p)&&p.sc<=0);return i<0?P.findLastIndex(p=>!here(p)):i};
+async function host(){
+  net('Preparando la sala…');await huella();
   mkPeer(ID(),()=>{status()});
   const atender=c=>{
     c.on('data',m=>{
@@ -507,7 +512,7 @@ function host(){
         const k=String(m.token||'').slice(0,40);if(!k)return;
         p=P.find((p,i)=>i&&p.token===k);
         if(!p&&P.filter(p=>here(p)&&!p.bot).length>=MAXP){c.send({t:'full'});setTimeout(()=>c.close(),500);return}
-        if(!p){p={token:k,sc:0,tried:false};P.push(p)}
+        if(!p){p={token:k,sc:0,tried:false};const i=P.length<MAXL?-1:cupo();i<0?P.push(p):P[i]=p}
         const old=p.conn;if(old?.open){old.send({t:'moved'});setTimeout(()=>old.close(),500)}
         p.conn=c;p.heard=Date.now();
         const base=clean(m.name)||'Invitado';let n=base,q=2;while(P.some(x=>x!==p&&x.name===n))n=base+' '+q++;p.name=n;
@@ -519,8 +524,8 @@ function host(){
   peer.on('connection',atender);abrirRelevo(true,atender)}
 function gone(p){if(!p)return;p.conn=null;if(!G)P=P.filter(x=>x!==p);allTried();push();status()}
 let intento=0,desde=0;
-function join(){
-  net('Buscando la sala…');desde=Date.now();abrirRelevo(false);
+async function join(){
+  net('Buscando la sala…');desde=Date.now();await huella();abrirRelevo(false);
   mkPeer(null,()=>dial());dial()}
 function dial(){ // primero la vía directa; si en 3 segundos no abre, también el relevo. Gana la primera que conecte.
   if(stop)return;

@@ -64,18 +64,39 @@ button.s{cursor:pointer}
 .s.ok{background:var(--tint);box-shadow:0 0 0 4px var(--azul)}
 .s.no{opacity:.25}
 /* puzzle */
-.intro{margin-top:14px;max-width:70ch}
 .chk{display:flex;align-items:center;gap:8px;min-height:44px}.chk input{width:20px;height:20px;accent-color:var(--azul)}
-.taller{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:8px}
-.tablero{position:relative;width:100%;margin:0 auto}
+.taller{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,27vw,400px);gap:22px;margin-top:12px;background:var(--bg)}
+.pz .wrap{max-width:1800px;padding-bottom:12px}
+.marco{position:relative}
+.caja{overflow:auto;height:var(--alto);display:flex}
+.tablero{position:relative;flex:none;margin:auto}
 .tablero svg.fondo{display:block;width:100%}
-.hueco,.mano button{border:0;background:none;padding:0;cursor:pointer;touch-action:none;border-radius:50%;-webkit-user-select:none;user-select:none}
+.lente{position:absolute;left:0;top:0;display:flex;gap:6px}
+.lente button{min-width:44px;min-height:44px;padding:4px 12px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--azul);font-weight:600;cursor:pointer}
+.lado{display:flex;flex-direction:column;gap:12px;height:var(--alto)}
+.z-estado{font-size:17px}.z-estado.fin{font-family:var(--display);font-size:22px;line-height:1.25}
+.herr{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.herr details{flex:1 0 auto}.herr details[open]{flex-basis:100%}
+.herr summary{min-height:44px;display:inline-flex;align-items:center;cursor:pointer;color:var(--azul);font-weight:600;padding:0 8px}
+.herr details>div{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 0}
+.chip{display:flex;align-items:center;gap:10px;width:100%;min-height:52px;padding:6px 14px;border:2px solid var(--azul);border-radius:10px;background:var(--tint);text-align:left;cursor:pointer;line-height:1.25}
+.chip svg{flex:none;width:34px;height:34px;overflow:visible}.chip b{margin-left:auto;font-size:24px;font-weight:400;color:var(--azul)}.chip span{flex:1}
+.hueco,.mano button{border:0;background:none;padding:0;border-radius:50%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .hueco{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1}
-.vacio{display:grid;place-items:center;width:100%;height:100%;border:2px dashed var(--muted);border-radius:50%;background:var(--bg);color:var(--muted);font-size:15px}
-.hueco:hover .vacio{border-color:var(--azul)}
-.mano{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:12px;min-height:88px}
+.llena,.mano button{cursor:grab}.llena{touch-action:none}
+.vacio{display:block;width:100%;height:100%;border:2px dashed var(--muted);border-radius:50%;background:var(--bg)}
+.meta .vacio{border-color:var(--azul);background:var(--tint)}
+.encima .vacio,.encima .carta{border:3px solid var(--azul);background:var(--tint)}
+.mano{flex:1 1 0;min-height:120px;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px;align-content:start;padding:4px 6px 4px 4px;border-radius:10px}
+.mano.encima{background:var(--tint)}
+.mano button{touch-action:pan-y}
 .taller .carta{border-width:1.5px;pointer-events:none}
 .tomada .carta,.tomada .vacio{border-color:var(--azul);box-shadow:0 0 0 4px var(--azul)}
+.sin .carta{border-color:var(--rule)}.sin .s{opacity:.2}.con .carta{border-color:var(--azul);border-width:3px}
+.con .s.br{background:var(--tint);box-shadow:0 0 0 2px var(--azul)}
+.arrastre{position:fixed;z-index:30;pointer-events:none;transform:translate(-50%,-50%)}
+.taller.pleno{position:fixed;inset:0;z-index:20;margin:0;padding:10px 16px}
+@media(hover:hover) and (pointer:fine){.taller.p7:not(.moviendo) .llena:hover{z-index:4}.taller.p7:not(.moviendo) .llena .carta{transition:transform .15s}.taller.p7:not(.moviendo) .llena:hover .carta{transform:scale(1.6);transition-delay:.25s;opacity:1}}
 .mesa .sitio.yo .carta{border-color:var(--azul);border-width:4px}
 .sitio .rot small{font-weight:400;font-size:15px;color:var(--muted)}
 .sitio.yo .rot{color:var(--azul)}
@@ -99,19 +120,6 @@ input:not([type=checkbox]){min-height:44px;font:inherit;font-size:16px;color:inh
 #who li{border:1px solid var(--rule);border-radius:999px;padding:4px 14px}
 .net{color:var(--muted);font-size:15px;margin-top:10px;text-align:center}.net::before{content:"";display:inline-block;width:9px;height:9px;transform:rotate(45deg);margin-right:10px;background:var(--ambar)}.net.ok::before{background:var(--verde)}
 .centro-f{justify-content:center}
-/* puzzle grande */
-.caja{overflow:auto;max-width:100%}
-.grande.taller{grid-template-columns:minmax(0,1fr);gap:0}
-.grande .caja{max-height:min(74vh,1000px);border:1px solid var(--rule);border-radius:10px;margin-bottom:10px}
-.grande .hueco,.grande .mano button{touch-action:pan-x pan-y}
-.dock{position:relative}
-.grande .dock{position:sticky;bottom:0;background:var(--bg);display:grid;grid-template-columns:clamp(120px,22vw,190px) minmax(0,1fr);gap:16px;align-items:center;padding:8px 0;border-top:1px solid var(--rule);z-index:3}
-.grande .mano{display:flex;overflow-x:auto;gap:10px;padding:6px}
-.grande .mano button{flex:0 0 clamp(76px,10vw,112px)}
-.lupa .carta{pointer-events:auto}
-.lupa .s.br{background:var(--tint);box-shadow:0 0 0 3px var(--azul)}
-.sin .carta{opacity:.2}.con .carta{border-color:var(--azul);border-width:3px}
-.arrastre{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-50%)}
 /* juego */
 .opts{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:14px}
 select{min-height:44px;font-size:16px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);padding:4px 10px}
@@ -127,7 +135,7 @@ select{min-height:44px;font-size:16px;border:1px solid var(--rule);border-radius
 .corte{display:grid;grid-template-columns:minmax(0,300px) minmax(0,420px);gap:24px;justify-content:center;align-items:center;border-top:1px solid var(--rule);margin-top:26px;padding-top:18px}
 .corte svg{display:block;width:100%;max-height:260px}
 .corte h3{font-size:22px;margin-bottom:6px}
-@media(max-width:820px){.plano,.taller{grid-template-columns:minmax(0,1fr);gap:12px}#txt{min-height:0}.fig svg{max-height:52vh}}
+@media(max-width:820px){.plano,.taller{grid-template-columns:minmax(0,1fr);gap:12px}.taller{gap:8px}.lado{height:auto;gap:8px}.mano{order:-2;display:flex;flex:none;min-height:0;overflow:auto hidden;padding:5px}.mano button{flex:0 0 92px;touch-action:pan-x}.chip{order:-1}.lente{position:static;justify-content:center;margin-bottom:6px}.taller.pleno{overflow:auto;align-content:start}#txt{min-height:0}.fig svg{max-height:52vh}}
 @media(max-width:640px){
 .mesa{flex-direction:column;gap:8px;--c:min(68vw,31vh)}
 .mesa.dos{--c:min(60vw,25vh)}
@@ -137,7 +145,7 @@ select{min-height:44px;font-size:16px;border:1px solid var(--rule);border-radius
 .sitio .rot{margin-bottom:4px}
 .corte{grid-template-columns:minmax(0,1fr)}
 .mazo{grid-template-columns:repeat(3,minmax(0,1fr))}
-.seg button{padding:4px 12px}.mano{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.seg button{padding:4px 12px}}
 dialog{border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);max-width:600px;width:calc(100% - 32px);padding:24px}
 dialog::backdrop{background:#0008}
 dialog h2{font-size:28px;margin-bottom:12px}dialog p{margin-bottom:12px}
@@ -195,25 +203,33 @@ dialog h2{font-size:28px;margin-bottom:12px}dialog p{margin-bottom:12px}
 </main>
 
 <main id="v-puzzle" hidden>
-<p class="intro">Ahora al revés: cada carta es un <b>punto</b> y cada símbolo es una <b>recta</b>. Ubica las cartas para que las de una misma recta del dibujo compartan un símbolo.</p>
-<div class="opts">
+<div class="taller" id="taller">
+<div class="marco"><div class="caja" id="caja"><div class="tablero" id="tablero"></div></div>
+<div class="lente"><button id="z-menos" aria-label="Alejar">−</button><button id="z-mas" aria-label="Acercar">+</button><button id="z-pleno" aria-pressed="false">Ampliar</button></div></div>
+<aside class="lado" id="lado">
+<p class="z-estado" id="z-estado" aria-live="polite"></p>
+<div class="herr">
+<button class="btn ghost" id="z-atras">Deshacer</button>
+<button class="btn ghost" id="z-pista">Pista</button>
+<details><summary>Opciones</summary><div>
 <div class="seg" id="forma" role="group" aria-label="Dibujo"><button data-f="0">Afín</button><button data-f="1">Fano</button></div>
 <label>Cartas con <select id="z-cara"><option value="sim">símbolos</option><option value="num">números</option></select></label>
-<label class="chk"><input type="checkbox" id="z-luz" checked> Marcar rectas completas</label>
-<span id="z-zoom" class="seg"><button data-z="-1" aria-label="Alejar">−</button><button data-z="1" aria-label="Acercar">+</button></span>
-<button class="btn ghost" id="z-pista">Pista</button>
+<label class="chk"><input type="checkbox" id="z-luz" checked> Marcar rectas</label>
 <button class="btn ghost" id="z-vacia">Vaciar</button>
-<button class="btn" id="z-nuevo">Otro mazo</button>
+<button class="btn ghost" id="z-nuevo">Otro mazo</button>
+</div></details>
 </div>
-<p class="estado" id="z-estado" aria-live="polite"></p>
-<div class="taller" id="taller"><div class="caja" id="caja"><div class="tablero" id="tablero"></div></div><div class="dock" id="dock"><div class="lupa" id="lupa"></div><div class="mano" id="mano"></div></div></div>
+<button class="chip" id="z-chip" hidden></button>
+<div class="mano" id="mano"></div>
+</aside>
+</div>
 </main>
 </div>
 
 <dialog id="dlg">
 <h2>Cómo se juega</h2>
 <p>Hay una carta al centro y otra que es tuya. Dos cartas cualesquiera comparten <b>exactamente un símbolo</b>: encuéntralo y tócalo, en cualquiera de las dos.</p>
-<p><b>La torre.</b> Todos buscan a la vez, cada persona entre su carta y la del centro. Quien lo ve primero gana un punto y se lleva la carta del centro, que queda arriba de su torre y pasa a ser su carta. Al centro aparece otra. Cuando se acaban, gana la torre más alta. Si te equivocas, esperas un segundo y medio.</p>
+<p><b>La torre.</b> Todos buscan a la vez, cada persona entre su carta y la del centro. Quien lo ve primero gana un punto y se lleva la carta del centro, que queda arriba de su torre y pasa a ser su carta. Al centro aparece otra. Cuando se acaban, gana la torre más alta. El primer error no cuesta nada, pero si sigues errando hay una pausa cada vez más larga, hasta que aciertes.</p>
 <p><b>En línea.</b> Cada aparato mide cuánto tardas desde que la carta aparece en tu pantalla, y gana el menor tiempo, no el primer mensaje en llegar. Así una conexión lenta no quita puntos. Quien crea la sala debe mantener la página abierta.</p>
 <p><b>Por qué funciona.</b> Cada símbolo es un punto y cada carta es una recta del plano proyectivo de orden <i>p</i>. Dos rectas distintas se cortan siempre en un único punto: las paralelas, en el infinito. Hay <i>p</i>² + <i>p</i> + 1 cartas, con <i>p</i> + 1 símbolos cada una. Con <i>p</i> = 7 son 57 cartas de 8 símbolos, el mazo completo de Dobble; el comercial trae 55.</p>
 <form method="dialog"><button class="btn">Entendido</button></form>
@@ -396,11 +412,11 @@ function dibuja(P,e,o={}){
   P.rectas.forEach((r,ri)=>{
     const L=r.m==='L',v=L?e.inf:e.haz[r.m];if(!(v>.01))return;
     const z=o.estado?.[ri],solo=o.solo===r.m;
-    const act=z==='ok'||sel.includes(ri)||(o.punto!=null&&r.pts.includes(o.punto));
+    const act=z==='ok'||z==='br'||sel.includes(ri)||(o.punto!=null&&r.pts.includes(o.punto));
     let op=hay?(act?1:{2:.13,3:.13,5:.07,7:.03}[P.p]):v*(gr&&!L?(o.solo!=null?(solo?1:.13):P.p===5?.6:.4):1);
-    if(o.estado)op=z==='ok'?1:z==='mal'?.9:z==='va'?.55:o.por!=null&&r.pts.includes(o.por)?.9:gr?.12:.3;
+    if(o.estado)op=z==='ok'||z==='br'?1:z==='mal'?.9:z==='va'?.55:o.por!=null&&r.pts.includes(o.por)?.9:gr?.12:.3;
     const col=L?'ink':gr&&solo?COLC[r.c]:gr&&sel.length===2?(ri===sel[0]?'azul':'rojo'):COL[r.m];
-    const est=`fill="none" stroke="var(--${o.estado&&!z?'muted':z==='mal'?(gr?'rojo':'muted'):col})" stroke-width="${z==='va'||z==='mal'&&gr?4:act?(gr?6:8):L?5:gr?(solo?3.5:2):4}" stroke-linecap="round" stroke-linejoin="round"`;
+    const est=`fill="none" stroke="var(--${o.estado&&!z?'muted':z==='br'?'azul':z==='mal'?(gr?'rojo':'muted'):col})" stroke-width="${z==='va'||z==='mal'&&gr?4:act?(gr?6:8):L?5:gr?(solo?3.5:2):4}" stroke-linecap="round" stroke-linejoin="round"`;
     let d='',c='';
     if(L)d=dd(corta(rectaInf(P,f),v));
     else for(const t of tramos(P,ri,f)){d+=trazo(P,t,e.cola,f);if(t.cierre)c+=`<path d="${dd(t.cierre)}" ${est} opacity="${f}"${z==='mal'?' stroke-dasharray="4 13"':''}/>`}
@@ -511,7 +527,7 @@ const seg=ms=>(ms/1000).toFixed(1).replace('.',',')+' s';
 
 // ---------- Juego. Un solo árbitro (G) para todos los modos; corre en la pantalla local o en la de quien crea la sala.
 const JUEGO=(()=>{"use strict";
-const VER=1; // subir junto con web/version.json en cada publicación
+const VER=2; // subir junto con web/version.json en cada publicación
 const SERVIDOR=window.DOBBLE_SERVIDOR||{},EN_SITIO=true;
 const mk=s=>({get(k){try{return JSON.parse(s().getItem('dobble-'+k))}catch(e){return null}},set(k,v){try{v==null?s().removeItem('dobble-'+k):s().setItem('dobble-'+k,JSON.stringify(v))}catch(e){}}});
 const ses=mk(()=>sessionStorage),loc=mk(()=>localStorage);
@@ -739,7 +755,7 @@ document.addEventListener('visibilitychange',()=>{ // volver desde otra aplicaci
 
 // ---- pantalla ----
 const modo=()=>$('quien').value;
-let tV=0,libre=false,mio=false,bloq=[0,0],tReloj=0,animT=[],visto='';
+let tV=0,libre=false,mio=false,bloq=[0,0],fallas=[0,0],tReloj=0,animT=[],visto='';
 const limpia=()=>{animT.forEach(clearTimeout);animT=[];clearInterval(tReloj);document.querySelectorAll('.vuela').forEach(x=>x.remove())};
 const jugando=()=>!!S&&S.phase==='juego'&&S.fase!=='fin';
 const que=c=>c==='num'?'número':c==='coord'?'punto':'símbolo';
@@ -770,7 +786,7 @@ function torres(){
   T.innerHTML=(S.fase==='fin'?'':una('',null,S.quedan,'Pila','muted',S.bot.includes(true)?false:undefined))+ord.map(i=>una(`${i===me&&!dos()?'mia':''} ${S.on[i]?'':'ido'}" data-t="${i}`,i===me||dos()||S.fase==='fin'?null:pinCarta(S.tops[i],false),S.n[i],nombre(i),i===me&&!dos()?'azul':'ink',S.bot.includes(true)?S.bot[i]:undefined)).join('');
 }
 function listos(){
-  libre=false;$('corte').hidden=true;const t=S.names.length>1;let k=3;
+  fallas=[0,0];  libre=false;$('corte').hidden=true;const t=S.names.length>1;let k=3;
   $('estado').textContent=S.tops[me]?`Busca el ${que(S.cara)} que tu carta comparte con la del centro.`:'Esta partida ya empezó. Entras en la próxima.';
   mesa(t?k:'');if(innerWidth<=640)$('net').hidden?$('estado').scrollIntoView({block:'start'}):$('net').scrollIntoView({block:'start'});
   if(t)for(const j of[2,1])animT.push(setTimeout(()=>mesa(j),(3-j)*850));
@@ -788,12 +804,14 @@ function toca(e){
   const st=b.closest('.sitio'),k=st.dataset.j==='c'?me:+st.dataset.j,ix=dos()?k:0;if(!S.tops[k]||mio||Date.now()<bloq[ix])return;
   const q=+b.dataset.q,rt=performance.now()-tV;
   if(q===comun(PL[S.p],S.tops[k].ri,S.centro.ri)){
-    if(!dos())mio=true;b.classList.add('ok');
+    fallas[ix]=0;if(!dos())mio=true;b.classList.add('ok');
     if(me){$('estado').textContent=`Lo viste en ${s2(rt)}. Comparando tiempos…`;conn?.open&&conn.send({t:'si',r:S.r,q,rt})}
     else{const r=S.r;reclama(k,r,rt);if(S.fase==='juega'&&S.r===r)$('estado').textContent=`Lo viste en ${s2(rt)}. Comparando tiempos…`}
     return}
-  if(G)G.mal++;bloq[ix]=Date.now()+1500;const ss=dos()?[st]:[...$('mesa').children];ss.forEach(x=>x.classList.add('bloq'));setTimeout(()=>ss.forEach(x=>x.classList.remove('bloq')),1500);
-  if(S.names.length>1)$('estado').textContent=`Ese ${que(S.cara)} no está en las dos cartas.`;
+  // El primer error no tiene pausa; los siguientes, cada vez más, hasta acertar
+  const pausa=Math.min(4000,800*fallas[ix]++),ss=dos()?[st]:[...$('mesa').children];if(G)G.mal++;b.classList.add('no');
+  if(pausa){bloq[ix]=Date.now()+pausa;ss.forEach(x=>x.classList.add('bloq'));setTimeout(()=>ss.forEach(x=>x.classList.remove('bloq')),pausa)}
+  if(S.names.length>1)$('estado').textContent=`Ese ${que(S.cara)} no está en las dos cartas.${pausa?` Pausa de ${seg(pausa)}`:''}`;
 }
 const s2=ms=>(ms/1000).toFixed(2).replace('.',',')+' s';
 function gana(){
@@ -908,18 +926,19 @@ return {
 
 
 // ---------- Puzzle: cada carta es un punto del plano y cada símbolo, una recta
-let Z=null,ZT=CARA==='coord'?'sim':CARA,zF=lee('forma',0)?1:0,toma=null;
+let Z=null,ZT=CARA==='coord'?'sim':CARA,zF=lee('forma',0)?1:0,toma=null; // toma: carta elegida con el teclado
 const revuelve=o=>{for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o};
 const DIAM={2:104,3:90,5:92,7:92},GRUPO={2:'168',3:'5616',5:'372 000',7:'5 630 688'};
 const GRAN={5:{u:100,r:390,caja:[-340,-445,785,700]},7:{u:100,r:530,caja:[-485,-585,1070,940]}}; // tablero con espacio para las cartas
-let lup=null,brillo=null,zoom={};
+let brillo=null,zoom={},atras=[],guardaS=0,tBr=0; // brillo: símbolo resaltado; atras: jugadas para deshacer
+const anota=()=>{atras.push({lugar:[...Z.lugar],mano:[...Z.mano]});if(atras.length>200)atras.shift()};
 function zCartas(q,sem){const r=azar(sem);return Array.from({length:PL[q].pts.length},()=>reparte(q+1,r))}
 function zNuevo(){const n=P.pts.length,ind=[...Array(n).keys()],sem=Math.floor(Math.random()*2**31);
-  Z={p,lugar:Array(n).fill(null),mano:revuelve([...ind]),perm:revuelve([...ind]),sem,L:zCartas(p,sem),t0:Date.now(),pistas:0,fin:0};toma=brillo=null;lup=Z.mano[0];zPinta()}
+  Z={p,lugar:Array(n).fill(null),mano:revuelve([...ind]),perm:revuelve([...ind]),sem,L:zCartas(p,sem),t0:Date.now(),pistas:0,fin:0};toma=brillo=null;atras=[];zPinta()}
 function zAbre(){ // retoma el puzzle que quedó a medias
   const v=lee('pz'+p,null),n=P.pts.length,ok=a=>Array.isArray(a)&&new Set(a).size===a.length&&a.every(x=>Number.isInteger(x)&&x>=0&&x<n);
   if(!v||!Array.isArray(v.lugar)||v.lugar.length!==n||!ok([...v.lugar.filter(x=>x!==null),...v.mano||[]])||v.lugar.filter(x=>x!==null).length+v.mano.length!==n||!ok(v.perm)||v.perm.length!==n)return zNuevo();
-  Z={p,lugar:v.lugar,mano:v.mano,perm:v.perm,sem:v.sem>>>0,t0:Date.now()-(+v.t||0),pistas:+v.pistas||0,fin:+v.fin||0};Z.L=zCartas(p,Z.sem);toma=brillo=null;lup=Z.mano[0]??Z.lugar[0];zPinta()}
+  Z={p,lugar:v.lugar,mano:v.mano,perm:v.perm,sem:v.sem>>>0,t0:Date.now()-(+v.t||0),pistas:+v.pistas||0,fin:+v.fin||0};Z.L=zCartas(p,Z.sem);toma=brillo=null;atras=[];zPinta()}
 // Una recta con todas sus cartas está bien ('ok') o mal. Con p ≥ 5 se avisa desde la tercera carta.
 const zEstado=()=>P.rectas.map(r=>{const c=r.pts.map(i=>Z.lugar[i]).filter(x=>x!==null),todas=c.length===p+1;if(!todas&&(p<5||c.length<3))return '';
   return P.rectas[c[0]].pts.some(q=>c.every(x=>P.rectas[x].pts.includes(q)))?(todas?'ok':'va'):'mal'});
@@ -943,32 +962,41 @@ function zResuelve(){
     return null};
   return busca([...Z.lugar]);
 }
+// El plano entero cabe siempre en la ventana; con + se acerca
+function zMide(){
+  const chico=innerWidth<=820,t=$('taller'),pl=t.classList.contains('pleno'),K=zCaja(),ra=K[2]/K[3],an=$('caja').clientWidth;
+  const alto=chico?Math.min(an/ra,innerHeight*(pl?.6:.55)):Math.max(420,innerHeight-(pl?20:t.getBoundingClientRect().top+scrollY+14));
+  t.style.setProperty('--alto',Math.floor(alto)+'px');
+  $('tablero').style.width=Math.floor(Math.min(an,alto*ra)*(zoom[p]||1))-1+'px';
+}
+const zCaja=()=>{const K=CAJA[p];return GRAN[p]?.caja||[K[0]-30,K[1]-30,K[2]+60,K[3]+50]};
 function zPinta(){
   const e=zEstado(),bien=e.filter(x=>x==='ok').length,lleno=!Z.lugar.includes(null),gana=bien===e.length,luz=$('z-luz').checked||lleno,gr=p>=5;
-  if(gana&&!Z.fin){Z.fin=Date.now()-Z.t0;toma=null}
-  GEO=GRAN[p]||null;guarda('pz'+p,{lugar:Z.lugar,mano:Z.mano,perm:Z.perm,sem:Z.sem,t:Date.now()-Z.t0,pistas:Z.pistas,fin:Z.fin});
-  const f=p===2?zF:0,K=CAJA[p],k=GEO?.caja||[K[0]-30,K[1]-30,K[2]+60,K[3]+50],T={...TODO(P),fano:f};
+  if(gana&&!Z.fin){Z.fin=Date.now()-Z.t0;toma=brillo=null}
+  guarda('pz'+p,{lugar:Z.lugar,mano:Z.mano,perm:Z.perm,sem:Z.sem,t:Date.now()-Z.t0,pistas:Z.pistas,fin:Z.fin});
+  GEO=GRAN[p]||null;const f=p===2?zF:0,k=zCaja(),T={...TODO(P),fano:f},est=luz?e:e.map(()=>'');
   $('forma').hidden=p!==2;for(const b of $('forma').children)b.setAttribute('aria-pressed',+b.dataset.f===zF);
-  const c=x=>carta(P,x,Z.L[x],false,'',ZT,Z.perm);
-  const lleva=x=>brillo===null?'':P.rectas[x].pts.includes(brillo)?' con':' sin';
-  $('taller').classList.toggle('grande',gr);$('z-zoom').hidden=!gr;zoom[p]??=innerWidth<=640?(p===5?200:300):p===5?80:100;
-  $('tablero').style.width=gr?zoom[p]+'%':'';
-  $('tablero').style.maxWidth=gr?'none':`calc(${(k[2]/k[3]).toFixed(3)} * min(76vh, 640px))`;
-  $('tablero').innerHTML=dibuja(P,T,{sinPuntos:true,estado:luz?e:e.map(()=>''),caja:k,por:toma?.i})+Z.lugar.map((x,i)=>{const [a,b]=pos(P,i,f);
-    return `<button class="hueco${toma&&toma.i===i?' tomada':''}${x===null?'':lleva(x)}" data-i="${i}" aria-label="Punto ${nomP(P,i).replace(/<[^>]+>/g,'')}${x===null?', vacío':': '+zNom(x)}" style="left:${((a-k[0])/k[2]*100).toFixed(2)}%;top:${((b-k[1])/k[3]*100).toFixed(2)}%;width:${(DIAM[p]/k[2]*100).toFixed(2)}%">${x===null?'<span class="vacio"></span>':c(x)}</button>`}).join('');
+  const c=x=>carta(P,x,Z.L[x],false,'',ZT,Z.perm),tiene=x=>P.rectas[x].pts.includes(brillo),lleva=x=>brillo===null?'':tiene(x)?' con':' sin';
+  // Con dos cartas del símbolo ya puestas, su recta queda determinada: se marca, con los puntos que faltan
+  let recta=-1;if(brillo!==null){const pu=Z.lugar.map((x,i)=>x!==null&&tiene(x)?i:-1).filter(i=>i>=0);if(luz&&pu.length>1)recta=P.rectas.findIndex(r=>pu.every(i=>r.pts.includes(i)));if(recta>=0)est[recta]='br'}
+  $('taller').classList.toggle('p7',p===7);
+  $('tablero').innerHTML=dibuja(P,T,{sinPuntos:true,estado:est,caja:k,por:toma?.i})+Z.lugar.map((x,i)=>{const [a,b]=pos(P,i,f);
+    return `<button class="hueco${x===null?recta>=0&&P.rectas[recta].pts.includes(i)?' meta':'':' llena'+lleva(x)}${toma&&toma.i===i?' tomada':''}" data-i="${i}" aria-label="Punto ${nomP(P,i).replace(/<[^>]+>/g,'')}${x===null?', vacío':': '+zNom(x)}" style="left:${((a-k[0])/k[2]*100).toFixed(2)}%;top:${((b-k[1])/k[3]*100).toFixed(2)}%;width:${(DIAM[p]/k[2]*100).toFixed(2)}%">${x===null?'<span class="vacio"></span>':c(x)}</button>`}).join('');
   GEO=null;
-  const orden=brillo===null?Z.mano:[...Z.mano].sort((a,b)=>P.rectas[b].pts.includes(brillo)-P.rectas[a].pts.includes(brillo));
+  const orden=brillo===null?Z.mano:[...Z.mano].sort((a,b)=>tiene(b)-tiene(a));
   $('mano').innerHTML=orden.map(x=>`<button data-c="${x}" class="${lleva(x)} ${toma&&toma.c===x&&toma.i===undefined?'tomada':''}" aria-label="Carta ${zNom(x)}">${c(x)}</button>`).join('');
-  $('mano').hidden=!Z.mano.length;$('dock').hidden=gana;
-  $('lupa').innerHTML=gr&&lup!=null?carta(P,lup,Z.L[lup],true,'',ZT,Z.perm):'';
-  if(brillo!==null)$('lupa').querySelector(`[data-q="${Z.perm[brillo]}"]`)?.classList.add('br');
-  const que=ZT==='num'?'número':'símbolo';
+  const que=ZT==='num'?'número':'símbolo',ch=$('z-chip');ch.hidden=brillo===null;
+  if(brillo!==null){const q=Z.perm[brillo],n=Z.lugar.filter(x=>x!==null&&tiene(x)).length;
+    for(const x of $('taller').querySelectorAll(`.con .s[data-q="${q}"]`))x.classList.add('br');
+    ch.innerHTML=`<svg viewBox="-50 -50 100 100" aria-hidden="true">${cara(P,q,ZT)}</svg><span>${p+1} cartas, una misma recta: ${n} en el plano y ${p+1-n} por ubicar</span><b aria-hidden="true">×</b>`;ch.setAttribute('aria-label','Quitar el resaltado')}
+  $('z-atras').disabled=!atras.length||!!Z.fin;$('z-pista').disabled=!!Z.fin||lleno;
+  $('z-estado').classList.toggle('fin',gana);if(gana)$('taller').querySelector('details').open=true;
   $('z-estado').textContent=gana?`¡Resuelto en ${seg(Z.fin)}${Z.pistas?`, con ${Z.pistas} ${Z.pistas===1?'pista':'pistas'}`:''}! Es una de las ${GRUPO[p]} soluciones, una por colineación del plano.`
-   :lleno?`Están todas, pero solo ${bien} de ${e.length} rectas comparten ${que}. Toca dos cartas para intercambiarlas.`
+   :lleno?`Están todas, pero solo ${bien} de ${e.length} rectas comparten ${que}. Arrastra una carta sobre otra para intercambiarlas.`
    :luz&&gr&&e.includes('mal')?'Hay una recta punteada en rojo: sus cartas no comparten nada.'
-   :brillo!==null?`${p+1} cartas llevan ese ${que}: van en una misma recta.`
-   :luz&&bien?`${bien} de ${e.length} rectas armadas`
-   :gr?`Toca una carta para verla grande y después un punto. Si tocas un ${que} de la carta grande, se marcan todas las que lo llevan.`:'Arrastra una carta a un punto, o toca la carta y después el punto.';
+   :luz&&bien?`${bien} de ${e.length} rectas armadas.`
+   :`Cada carta es un punto y cada ${que}, una recta. Arrastra las cartas al plano. Toca un ${que} para ver qué cartas lo llevan.`;
+  zMide();
 }
 const zNom=x=>P.rectas[x].pts.map(q=>rot(P,Z.perm[q],ZT)).join(', ');
 // de y a: {i} un punto del tablero, o {c} una carta de la mano
@@ -978,36 +1006,65 @@ function zMueve(de,a){
   else{const y=Z.lugar[a];if(de.i===undefined){Z.mano.splice(Z.mano.indexOf(x),1);if(y!==null)Z.mano.push(y)}else Z.lugar[de.i]=y;Z.lugar[a]=x}
 }
 const zDe=n=>{const h=n?.closest('.hueco'),m=n?.closest('#mano button');return h?{i:+h.dataset.i}:m?{c:+m.dataset.c}:null};
-function zToca(q){ // toque o teclado
-  if(!q)return;const libre=q.i!==undefined&&Z.lugar[q.i]===null;if(!libre&&!toma||q.i===undefined)lup=q.c??Z.lugar[q.i];
-  if(!toma){if(!libre)toma=q}
-  else if(q.i!==undefined){if(toma.i!==q.i)zMueve(toma,q.i);toma=null}
+function zToca(q){ // solo teclado: Intro toma la carta e Intro la deja en el punto
+  if(!q||Z.fin)return;const foco=q.i!==undefined?`[data-i="${q.i}"]`:'.mano button';
+  if(!toma){if(q.i===undefined||Z.lugar[q.i]!==null)toma=q}
+  else if(q.i!==undefined){if(toma.i!==q.i){anota();zMueve(toma,q.i)}toma=null}
   else toma=toma.c===q.c?null:q;
-  if(Z.fin)toma=null;zPinta();
+  zPinta();$('taller').querySelector(q.i===undefined?`[data-c="${q.c}"]`:foco)?.focus();
+}
+// Resaltar nunca mueve cartas. Al salir, la columna vuelve a donde estaba.
+function resalta(q){
+  const m=$('mano');if(q!==null&&brillo===null)guardaS=[m.scrollLeft,m.scrollTop];
+  const sale=q===null&&brillo!==null;if(q===brillo)return;brillo=q;tBr=performance.now();zPinta();if(sale)[m.scrollLeft,m.scrollTop]=guardaS;else m.scrollLeft=m.scrollTop=0;
+}
+// El símbolo de una carta más cercano al toque, si está cerca
+function zSimbolo(n,x,y){
+  let mejor=null,d=1;for(const s of n.querySelectorAll('.s')){const r=s.getBoundingClientRect(),z=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)/Math.max(r.width*.72,14);if(z<d){d=z;mejor=Z.perm.indexOf(+s.dataset.q)}}
+  return mejor;
 }
 let arr=null;
-const taller=$('taller');
-$('lupa').onclick=e=>{const b=e.target.closest('button.s');if(!b)return;const q=Z.perm.indexOf(+b.dataset.q);brillo=brillo===q?null:q;zPinta();$('mano').scrollLeft=0};
-$('z-zoom').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=$('caja'),a=(c.scrollLeft+c.clientWidth/2)/c.scrollWidth,o=(c.scrollTop+c.clientHeight/2)/c.scrollHeight;zoom[p]=Math.max(60,Math.min(500,zoom[p]*(b.dataset.z>0?1.25:.8)));zPinta();c.scrollLeft=a*c.scrollWidth-c.clientWidth/2;c.scrollTop=o*c.scrollHeight-c.clientHeight/2};
-taller.addEventListener('pointerdown',e=>{const q=zDe(e.target);if(!q||e.button||arr)return;arr={q,x:e.clientX,y:e.clientY,n:e.target.closest('button'),g:null,id:e.pointerId}});
-addEventListener('pointermove',e=>{if(!arr||e.pointerId!==arr.id||Z.fin)return;
-  if(!arr.g){if(e.pointerType==='touch'&&p>=5)return;if(Math.hypot(e.clientX-arr.x,e.clientY-arr.y)<8||arr.q.i!==undefined&&Z.lugar[arr.q.i]===null)return;
-    const w=arr.n.getBoundingClientRect().width,g=arr.g=document.createElement('div');g.className='arrastre';g.style.width=w+'px';g.append(arr.n.querySelector('.carta').cloneNode(true));document.body.append(g);arr.n.style.opacity=.25}
-  arr.g.style.left=e.clientX+'px';arr.g.style.top=e.clientY+'px'});
-addEventListener('pointerup',e=>{if(!arr||e.pointerId!==arr.id)return;const a=arr;arr=null;
-  if(!a.g)return zToca(a.q);
-  a.g.remove();const d=document.elementFromPoint(e.clientX,e.clientY),q=zDe(d);toma=null;
-  if(q&&q.i!==undefined)zMueve(a.q,q.i);else if(d?.closest('.mano')||a.q.i!==undefined&&!d?.closest('.tablero'))zMueve(a.q,null);
-  zPinta()});
-addEventListener('pointercancel',()=>{if(arr){const g=arr.g;arr=null;if(g){g.remove();zPinta()}}});
+const taller=$('taller'),marca2=n=>{for(const x of taller.querySelectorAll('.encima'))if(x!==n)x.classList.remove('encima');n?.classList.add('encima')};
+function zDestino(x,y){ // punto del plano bajo el cursor, con algo de tolerancia; o la columna
+  const c=$('caja').getBoundingClientRect(),l=$('lado').getBoundingClientRect();
+  if(x>=c.left&&x<=c.right&&y>=c.top&&y<=c.bottom){let m=null,d=.8;for(const h of taller.querySelectorAll('.hueco')){const r=h.getBoundingClientRect(),z=Math.hypot(x-r.left-r.width/2,y-r.top-r.height/2)/r.width;if(z<d){d=z;m=h}}return m}
+  return x>=l.left&&x<=l.right&&y>=l.top&&y<=l.bottom?$('mano'):null;
+}
+const suelta=()=>{const a=arr;arr=null;a?.g?.remove();taller.classList.remove('moviendo');marca2(null);return a};
+taller.addEventListener('pointerdown',e=>{if(e.button||arr||e.target.closest('.herr,.chip,.lente'))return;const n=e.target.closest('.llena,#mano button');arr={q:zDe(n),x:e.clientX,y:e.clientY,n,g:null,id:e.pointerId};if(n&&e.pointerType==='mouse')e.preventDefault();
+  if(n?.hasPointerCapture?.(e.pointerId))n.releasePointerCapture(e.pointerId)});
+addEventListener('pointermove',e=>{if(!arr||e.pointerId!==arr.id||!arr.n||Z.fin)return;
+  if(!arr.g){if(Math.hypot(e.clientX-arr.x,e.clientY-arr.y)<7)return;
+    const w=Math.max(arr.n.getBoundingClientRect().width,64),g=arr.g=document.createElement('div');g.className='arrastre taller-g';g.style.width=w+'px';g.append(arr.n.querySelector('.carta').cloneNode(true));document.body.append(g);arr.n.style.opacity=.25;taller.classList.add('moviendo')}
+  arr.g.style.left=e.clientX+'px';arr.g.style.top=e.clientY+'px';
+  const c=$('caja'),r=c.getBoundingClientRect(),v=(z,a,b)=>z>a-10&&z<a+34?-14:z<b+10&&z>b-34?14:0;
+  if((zoom[p]||1)>1&&e.clientX>r.left-10&&e.clientX<r.right+10&&e.clientY>r.top-10&&e.clientY<r.bottom+10)c.scrollBy(v(e.clientX,r.left,r.right),v(e.clientY,r.top,r.bottom));
+  marca2(zDestino(e.clientX,e.clientY))});
+addEventListener('pointerup',e=>{if(!arr||e.pointerId!==arr.id)return;const a=suelta();
+  if(!a.g){ // un toque: resalta el símbolo, lo apaga si es el mismo, o apaga todo si fue en el fondo
+    if(Math.hypot(e.clientX-a.x,e.clientY-a.y)>9)return;
+    if(!a.n)return resalta(null);const q=zSimbolo(a.n,e.clientX,e.clientY);if(q!==null)resalta(q===brillo?null:q);return}
+  const d=zDestino(e.clientX,e.clientY),i=d&&d.id!=='mano'?+d.dataset.i:null;toma=null;
+  if(i!==null?i!==a.q.i:d&&a.q.i!==undefined){anota();zMueve(a.q,i)}
+  const m=$('mano'),s=[m.scrollLeft,m.scrollTop];zPinta();[m.scrollLeft,m.scrollTop]=s});
+addEventListener('pointercancel',e=>{if(arr&&e.pointerId===arr.id&&suelta().g)zPinta()});
 taller.addEventListener('click',e=>{if(e.detail===0)zToca(zDe(e.target))});
+addEventListener('keydown',e=>{if($('v-puzzle').hidden||!Z)return;
+  if(e.key==='Escape'){if(arr){suelta();zPinta()}else if(toma){toma=null;zPinta()}else if(brillo!==null)resalta(null);else if(taller.classList.contains('pleno'))$('z-pleno').click()}
+  else if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!e.shiftKey){e.preventDefault();$('z-atras').click()}});
+$('z-chip').onclick=()=>{if(performance.now()-tBr>450)resalta(null)}; // no apagar con el mismo toque que lo encendió
+$('z-atras').onclick=()=>{const v=atras.pop();if(!v)return;Z.lugar=v.lugar;Z.mano=v.mano;toma=null;zPinta()};
+function acerca(k){const c=$('caja'),a=(c.scrollLeft+c.clientWidth/2)/c.scrollWidth,o=(c.scrollTop+c.clientHeight/2)/c.scrollHeight;zoom[p]=Math.max(1,Math.min(4,(zoom[p]||1)*k));zMide();c.scrollLeft=a*c.scrollWidth-c.clientWidth/2;c.scrollTop=o*c.scrollHeight-c.clientHeight/2}
+$('z-mas').onclick=()=>acerca(1.3);$('z-menos').onclick=()=>acerca(1/1.3);
+$('z-pleno').onclick=()=>{const v=taller.classList.toggle('pleno');$('z-pleno').textContent=v?'Reducir':'Ampliar';$('z-pleno').setAttribute('aria-pressed',v);document.body.style.overflow=v?'hidden':'';zMide()};
+addEventListener('resize',()=>{if(!$('v-puzzle').hidden&&Z)zMide()});
 $('forma').onclick=e=>{const b=e.target.closest('button');if(b){zF=+b.dataset.f;guarda('forma',zF);zPinta()}};
 $('z-cara').onchange=e=>{ZT=e.target.value;ponCara(ZT);zPinta()};
 $('z-luz').onchange=zPinta;$('z-nuevo').onclick=zNuevo;
-$('z-vacia').onclick=()=>{if(Z.fin)return zNuevo();Z.mano.push(...Z.lugar.filter(x=>x!==null));Z.lugar.fill(null);toma=brillo=null;zPinta()};
+$('z-vacia').onclick=()=>{if(Z.fin)return zNuevo();if(!Z.lugar.some(x=>x!==null))return;anota();Z.mano.push(...Z.lugar.filter(x=>x!==null));Z.lugar.fill(null);toma=brillo=null;zPinta()};
 $('z-pista').onclick=()=>{if(Z.fin||!Z.mano.length)return;const s=zResuelve();toma=null;
-  if(!s){zPinta();$('z-estado').textContent='Con lo que hay puesto no se puede completar: alguna carta está en mal lugar.';return}
-  Z.pistas++;const i=Z.lugar.indexOf(null);zMueve({c:s[i]},i);zPinta()};
+  if(!s){zPinta();$('z-estado').textContent='Con lo que hay puesto no se puede completar: alguna carta está en mal lugar. Puedes deshacer.';return}
+  Z.pistas++;anota();const i=Z.lugar.indexOf(null);zMueve({c:s[i]},i);zPinta()};
 
 // ---------- Navegación
 function pon(q){p=q;P=PL[p];guarda('p',p);for(const b of $('primo').children)b.setAttribute('aria-pressed',+b.dataset.p===p);armaPlano();JUEGO.primo()}
@@ -1016,6 +1073,7 @@ function ruta(){
   for(const k of ['plano','juego','puzzle'])$('v-'+k).hidden=k!==v;
   for(const b of $('vista').children)b.setAttribute('aria-pressed',b.dataset.v===v);
   for(const b of $('primo').children)b.hidden=v!=='juego'&&+b.dataset.p===11;
+  document.body.classList.toggle('pz',v==='puzzle');if(v!=='puzzle'&&$('taller').classList.contains('pleno'))$('z-pleno').click();
   if(v!=='plano')para();
   if(v!=='juego'&&p===11){pon(7);if(v==='puzzle')ir(0)}
   if(v==='puzzle'){if(!Z||Z.p!==p)zAbre();else zPinta()}

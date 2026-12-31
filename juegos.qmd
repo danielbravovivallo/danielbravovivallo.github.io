@@ -40,8 +40,22 @@ En los ajustes se puede cambiar el número de estacas, repetir discos o probar o
 
 [Jugar viendo cada posición como carta de SET](juegos/hanoi/index.html#carta)
 
+## Dobble proyectivo
+
+![](images/juego-dobble.svg){.db-figure fig-alt="Plano de Fano con un símbolo en cada punto, junto a dos cartas redondas de tres símbolos que comparten una estrella"}
+
+Dos cartas cualesquiera comparten exactamente un símbolo, y gana quien lo ve primero. Funciona porque cada carta es una recta de un plano proyectivo y cada símbolo es un punto: dos rectas distintas siempre se cortan en un único punto.
+
+Hay un mazo de $p^2 + p + 1$ cartas para cada primo $p$ entre 2 y 11. Se puede jugar contra robots o crear una sala y enviar el enlace: caben hasta 8 personas, desde el computador o el celular.
+
+[Jugar Dobble](juegos/dobble/index.html#juego){.btn .btn-primary}
+
+[Ver cómo se construye el plano proyectivo](juegos/dobble/index.html#plano)
+
+[Armar el plano con las cartas, como puzzle](juegos/dobble/index.html#puzzle)
+
 ## Privacidad
 
-En SET y S3, los navegadores de una misma sala se conectan directamente entre sí cuando la red lo permite. Por eso, quienes participan podrían ver la dirección IP de los demás. Conviene compartir el enlace solo con personas conocidas y usar un apodo en vez del nombre completo.
+En SET, S3 y Dobble, los navegadores de una misma sala se conectan directamente entre sí cuando la red lo permite. Por eso, quienes participan podrían ver la dirección IP de los demás. Conviene compartir el enlace solo con personas conocidas y usar un apodo en vez del nombre completo.
 
 Este sitio no guarda las partidas ni los nombres.

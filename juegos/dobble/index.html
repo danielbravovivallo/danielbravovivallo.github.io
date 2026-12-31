@@ -123,6 +123,8 @@ input:not([type=checkbox]){min-height:44px;font:inherit;font-size:16px;color:inh
 .net{color:var(--muted);font-size:15px;margin-top:10px;text-align:center}.net::before{content:"";display:inline-block;width:9px;height:9px;transform:rotate(45deg);margin-right:10px;background:var(--ambar)}.net.ok::before{background:var(--verde)}
 .centro-f{justify-content:center}
 /* espacio */
+#e-dibujo .plano{align-items:start}.e-nav{margin:0 0 20px}#e-pasos{margin-bottom:14px}
+#e-fig.elige .pt{cursor:pointer}.sale{animation:sale .7s ease-out both}@keyframes sale{from{opacity:0}}@media(prefers-reduced-motion:reduce){.sale{animation:none}}
 .e-cartas{display:grid;grid-template-columns:repeat(3,minmax(0,150px));gap:12px;margin-top:16px;text-align:center}
 .e-cartas:empty{display:none}.e-cartas .carta{border-color:var(--k)}.e-cartas .eq{display:block;margin-top:6px;font-size:16px}
 #e-txt{min-height:9em}#e-txt h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}#e-txt .n{margin-top:10px;font-weight:600}
@@ -149,7 +151,7 @@ select{min-height:44px;font-size:16px;border:1px solid var(--rule);border-radius
 .mesa{flex-direction:column;gap:8px;--c:min(68vw,31vh)}
 .mesa.dos{--c:min(60vw,25vh)}
 .mesa.enmat:not(.dos){flex-direction:row;gap:12px;--c:min(44vw,46vh)}.mesa.enmat.dos{--c:min(60vw,21vh)}.mesa.enmat .rot small{display:block}.mesa.enmat:not(.dos) .sitio{align-self:flex-end}
-.mesa.tres,.mesa.enmat.tres:not(.dos){flex-flow:row wrap;gap:6px 12px;--c:min(44vw,32vh)}.mesa.tres .rot{margin-bottom:0;font-size:15px}#e-corte{grid-template-columns:minmax(0,1fr)}#e-txt{min-height:0}.e-cartas .eq{font-size:14px}#vista button{padding:4px 11px}
+.mesa.tres,.mesa.enmat.tres:not(.dos){flex-flow:row wrap;gap:6px 12px;--c:min(44vw,32vh)}.mesa.tres .rot{margin-bottom:0;font-size:15px}#e-corte{grid-template-columns:minmax(0,1fr)}#e-txt{min-height:0}#e-pasos{flex-wrap:nowrap;overflow-x:auto;padding:4px 2px;margin-bottom:8px}#e-pasos button{flex:none}.e-nav{margin-bottom:14px;gap:8px}.e-nav .btn{padding:8px 14px}#e-dibujo .fig svg{max-height:none}.e-cartas .eq{font-size:14px}#vista button{padding:4px 11px}
 .mesa.dos .rival{transform:rotate(180deg)}
 .dosm{display:none}
 .torre{width:62px;font-size:13px}.torre .mini{width:42px}
@@ -245,10 +247,10 @@ dialog h2{font-size:28px;margin-bottom:12px}dialog p{margin-bottom:12px}
 <div class="fig" id="e-fig"></div>
 <div>
 <div class="pasos" id="e-pasos" role="group" aria-label="Pasos de la construcción"></div>
+<div class="fila e-nav"><button class="btn ghost" id="e-ant">Atrás</button><button class="btn" id="e-sig">Siguiente</button><button class="btn ghost" id="e-otro">Otro ejemplo</button></div>
 <div id="e-txt" aria-live="polite"></div>
 <div class="e-cartas" id="e-cartas"></div>
-<div class="fila"><button class="btn ghost" id="e-ant">Atrás</button><button class="btn" id="e-sig">Siguiente</button><button class="btn ghost" id="e-otro">Otro ejemplo</button></div>
-<div class="fila"><label>Cartas con <select id="e-cara"><option value="sim">símbolos</option><option value="num">números</option></select></label>
+<div class="fila" id="e-vista"><label>Cartas con <select id="e-cara"><option value="sim">símbolos</option><option value="num">números</option></select></label>
 <label>Orden <select id="e-disp"><option value="libre">dispersa</option><option value="matriz">matriz al azar</option><option value="orden">matriz ordenada</option></select></label></div>
 </div>
 </section>
@@ -578,7 +580,7 @@ const seg=ms=>(ms/1000).toFixed(1).replace('.',',')+' s';
 
 // ---------- Juego. Un solo árbitro (G) para todos los modos; corre en la pantalla local o en la de quien crea la sala.
 const JUEGO=(()=>{"use strict";
-const VER=4; // subir junto con web/version.json en cada publicación
+const VER=5; // subir junto con web/version.json en cada publicación
 const SERVIDOR=window.DOBBLE_SERVIDOR||{},EN_SITIO=true;
 const mk=s=>({get(k){try{return JSON.parse(s().getItem('dobble-'+k))}catch(e){return null}},set(k,v){try{v==null?s().removeItem('dobble-'+k):s().setItem('dobble-'+k,JSON.stringify(v))}catch(e){}}});
 const ses=mk(()=>sessionStorage),loc=mk(()=>localStorage);
@@ -1143,30 +1145,44 @@ const nomPl=(E,k)=>{const [a,b,c,d]=E.planos[k].e,q=E.q;if(!a&&!b&&!c)return '<i
   return [[a,'x'],[b,'y'],[c,'z']].filter(t=>t[0]).map(([n,v])=>(n>1?n:'')+`<i>${v}</i>`).join(' + ')+' = '+(q-d)%q};
 let q=ES[lee('e-q',3)]?lee('e-q',3):3,E=ES[q],tipo=lee('e-cara','sim')==='num'?'num':'sim',disp=['libre','matriz','orden'].includes(lee('e-disp',''))?lee('e-disp',''):'matriz';
 const dib=(i,g=0)=>tipo==='sim'?glifo(i,g?`transform="rotate(${g})"`:''):`<text text-anchor="middle" y="24" fill="var(--ink)" transform="rotate(${g})" style="font:500 72px var(--mat)">${i+1}</text>`;
+// En los primeros pasos cada punto lleva sus coordenadas: (x, y) en las capas, (u, v) en las direcciones que suben y h_m en las horizontales
+const coor=i=>{const [x,y,z,w]=E.pts[i],t=(a,h)=>`<text text-anchor="middle" y="22" fill="var(--ink)" style="font:${a} var(--mat)">${h}</text>`;
+  return w||z?t('500 66px',`${x},${y}`):t('italic 500 66px',`h<tspan dy="14" style="font-size:42px;font-style:normal">${x?y:INF}</tspan>`)};
 const nomS=i=>tipo==='sim'?`el símbolo «${SIM[i][0]}»`:`el número ${i+1}`;
 
 // ---- dibujo ----
 function dibujo(l,o={}){
-  const P=E.PQ,an=q===2?330:376,inf=!o.sinInf,W=q===2?760:q*an,al=q===2?330:345,cx=k=>W/2+(k-(q-1)/2)*(q===2?370:an),rd=q===2?36:34,com=l.length?comunes(E,l):[];
-  const yi=al+(q===2?385:372),xi=W/2-(q===2?80:40),H=inf?yi+(q===2?165:170):al+30;let g='';
-  const pt=(i,x,y)=>{const n=l.filter(k=>E.planos[k].pts.includes(i)),c=com.includes(i),r=rd*(c&&l.length>1?1.25:1);
+  const P=E.PQ,an=q===2?330:376,n0=q**3,ve=i=>!o.vis||i<n0||o.vis.includes(i),hInf=!o.vis||o.vis.length>1,arco=!o.vis||o.vis.includes(n0+q*q),dir=o.dir??null,W=q===2?760:q*an,al=q===2?330:345,cx=k=>W/2+(k-(q-1)/2)*(q===2?370:an),rd=o.coord?(q===2?44:42):q===2?38:37,com=l.length?comunes(E,l):[];
+  const yi=al+(q===2?385:372),xi=W/2-(q===2?80:40),H=yi+(q===2?165:170);let g='';
+  const pt=(i,x,y)=>{if(!ve(i))return '';const n=l.filter(k=>E.planos[k].pts.includes(i)),c=com.includes(i),r=rd*(c&&l.length>1?1.25:1);
+    if(o.coord){const d=i===dir;return `<g class="pt${i>=n0&&o.nuevo?' sale':''}" data-q="${i}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rd*(d?1.2:1)}" fill="var(--${d?'tint':'bg'})" stroke="var(--${d?'azul':'ink'})" stroke-width="${d?8:3}"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(rd*(d?1.2:1)*.0135).toFixed(3)})">${coor(i)}</g></g>`}
     return `<g data-q="${i}" opacity="${!l.length||n.length?1:.28}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="var(--${c&&l.length>1?'tint':'bg'})" stroke="var(--${n.length===1?CO[l.indexOf(n[0])]:'ink'})" stroke-width="${c&&l.length>1?8:n.length?5:3}"/>${o.mudo&&!c?'':`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(r*.0135).toFixed(3)})">${dib(i)}</g>`}</g>`};
-  for(let k=0;k<(inf?q+1:q);k++){
+  let puntos='';
+  for(let k=0;k<=q;k++){
     const f=k===q,X=f?xi:cx(k),Y=f?yi:al/2+22,m=(U[q]*(q-1))/2+58;let s='';
-    s+=`<rect x="${-m}" y="${-m}" width="${2*m}" height="${2*m}" rx="16" fill="var(--surf)"/>`;
+    if(!f||hInf)s+=`<rect x="${-m}" y="${-m}" width="${2*m}" height="${2*m}" rx="16" fill="var(--surf)"/>`;
     l.forEach((c,j)=>{if(E.planos[c].corte[k]==='todo')s+=`<rect x="${-m}" y="${-m}" width="${2*m}" height="${2*m}" rx="16" fill="var(--${CO[j]})" fill-opacity=".16" stroke="var(--${CO[j]})" stroke-width="5"/>`});
     // Rectas que coinciden se dibujan una sobre otra, cada vez más finas
     const pila={};if(f){pila.L=l.filter(c=>E.pts.slice(-q-1).every((_,j)=>E.planos[c].pts.includes(E.pts.length-1-j)));
-      s+=`<path d="${dd(rectaInf(P,0))}" fill="none" stroke="var(--muted)" stroke-width="4"/>`}
+      if(arco)s+=`<path d="${dd(rectaInf(P,0))}" fill="none" stroke="var(--muted)" stroke-width="4"/>`}
     l.forEach(c=>{const r=E.planos[c].corte[k];if(typeof r==='number')(pila[r]||=[]).push(c)});
     for(const r in pila)pila[r].forEach((c,j)=>{const d=r==='L'?dd(rectaInf(P,0)):tramos(P,+r,0).map(t=>trazo(P,t,f?1:0,0)).join('');
       s+=`<path d="${d}" fill="none" stroke="var(--${CO[l.indexOf(c)]})" stroke-width="${[[8],[18,7],[28,17,6]][pila[r].length-1][j]}" stroke-linecap="round" stroke-linejoin="round"/>`});
-    for(let i=0;i<q*q;i++){const [x,y]=pos(P,i);s+=pt(k*q*q+i,x,y)}
-    if(f)for(let i=q*q;i<=q*q+q;i++){const [x,y]=pos(P,i);s+=pt(q**3+i,x,y)}
+    // Una dirección horizontal: en cada capa, las paralelas de esa pendiente
+    if(!f&&dir!==null&&dir>=n0+q*q){const m2=P.pend[dir-n0-q*q];P.rectas.forEach((R,j)=>{if(R.m===m2)s+=`<path class="sale" d="${tramos(P,j,0).map(t=>trazo(P,t,0,0)).join('')}" fill="none" stroke="var(--azul)" stroke-width="7" stroke-linecap="round"/>`})}
+    let u='';for(let i=0;i<q*q;i++){const [x,y]=pos(P,i);u+=pt(k*q*q+i,x,y)}
+    if(f)for(let i=q*q;i<=q*q+q;i++){const [x,y]=pos(P,i);u+=pt(n0+i,x,y)}
     const t=(x,y,h)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="var(--ink)" style="font:italic 500 38px var(--mat)">${h}</text>`,sb='<tspan dy="9" style="font-size:26px">∞</tspan>';
-    s+=f?t(-m-46,10,'H'+sb)+t(q===2?262:268,q===2?-215:-215,'L'+sb):t(0,-m-12,`z <tspan style="font-style:normal">= ${k}</tspan>`);
-    g+=`<g transform="translate(${X} ${Y})">${s}</g>`;
+    s+=f?(hInf&&arco?t(-m-46,10,'H'+sb):'')+(arco?t(q===2?284:290,-222,'L'+sb):''):t(0,-m-12,`z <tspan style="font-style:normal">= ${k}</tspan>`);
+    g+=`<g transform="translate(${X} ${Y})">${s}</g>`;puntos+=`<g transform="translate(${X} ${Y})">${u}</g>`;
   }
+  // Una dirección que sube: cada recta tiene un punto por capa y todas sus paralelas terminan en el mismo punto al infinito
+  if(dir!==null&&dir<n0+q*q){const [u,v]=E.pts[dir],lu=(i,k)=>{const [a,b]=pos(P,i);return k===q?[xi+a,yi+b]:[cx(k)+a,al/2+22+b]};
+    for(let a=0;a<q*q;a++){if(o.una&&a)break;const x=a%q,y=Math.floor(a/q),L=Array.from({length:q},(_,k)=>lu((y+k*v)%q*q+(x+k*u)%q,k)),Z=lu(dir-n0,q);let d=`M${L[0]}`;
+      for(let k=1;k<q;k++)d+=`Q${(L[k-1][0]+L[k][0])/2} ${(L[k-1][1]+L[k][1])/2-34} ${L[k]}`;
+      d+=`Q${L.at(-1)[0]+20} ${(L.at(-1)[1]+Z[1])/2+90} ${Z}`;
+      g+=`<path class="sale" d="${d}" fill="none" stroke="var(--${['azul','rojo','verde'][y]})" stroke-width="${o.una?8:5}" stroke-linecap="round"${o.una||!x?'':` stroke-dasharray="${x===1?'18 12':'1 12'}"`}/>`}}
+  g+=puntos;
   return `<svg viewBox="0 -28 ${W} ${H+28}" role="img" aria-label="Espacio proyectivo de orden ${q}, por capas">${g}</svg>`;
 }
 
@@ -1187,22 +1203,30 @@ function carta(k,sem,boton,cls=''){
 
 // ---- construcción paso a paso ----
 let paso=0,ej=[];
-const N2=['','una','dos','tres','cuatro'];
 const alAzar=(n,dim)=>{for(;;){const l=baraja(E.planos.length,Math.random).slice(0,n);if(l.every(k=>E.planos[k].e.slice(0,3).some(x=>x))&&(n<3||comunes(E,l).length===dim))return l}};
-const PASOS=()=>{const T=E.pts.length,c=q*q+q+1,F=`F<sub>${q}</sub>`;return [
- {b:`${F}³`,t:`El espacio afín ${F}³`,x:`Son las ternas (<i>x</i>, <i>y</i>, <i>z</i>). Lo dibujamos por capas: una cuadrícula de ${q} × ${q} por cada valor de <i>z</i>.`,n:`${q}³ = ${q**3} puntos`,s:1},
- {b:'<i>H</i><sub>∞</sub>',t:'El plano del infinito',x:`Agregamos un punto por cada dirección. Las que cambian de capa son (<i>u</i>, <i>v</i>, 1): al subir una capa, te mueves (<i>u</i>, <i>v</i>). Las horizontales son las ${q+1} pendientes de siempre y forman la recta <i>L</i><sub>∞</sub>, que completa también a cada capa. Todo <i>H</i><sub>∞</sub> es un plano proyectivo de orden ${q}.`,n:`${q**3} + ${c} = ${T} puntos`},
- {b:'Una carta',t:'Cada carta es un plano',c:()=>alAzar(1),x:()=>typeof E.planos[ej[0]].corte[0]==='number'?`El plano ${nomPl(E,ej[0])} corta cada capa en una recta, siempre con la misma pendiente, y también corta a <i>H</i><sub>∞</sub> en una recta.`:`El plano ${nomPl(E,ej[0])} es una capa completa, con la recta <i>L</i><sub>∞</sub>.`,n:`${T} cartas con ${c} símbolos`},
- {b:'Dos',t:'Dos cartas comparten una recta',c:()=>alAzar(2),x:()=>`${nomPl(E,ej[0])} y ${nomPl(E,ej[1])} se cortan en una recta. Por eso dos cartas comparten siempre ${q+1} símbolos, y para tener un Dobble hace falta una tercera.`,n:`${q+1} símbolos en común`},
+const N3=['','','dos','tres'],lista=l=>'Los planos '+l.join(', '),rango=(a,b)=>Array.from({length:b-a},(_,k)=>q**3+a+k);
+let dir=null; // dirección elegida: índice de un punto al infinito
+const D=()=>`(${E.pts[dir].slice(0,3).join(', ')})`,uv=()=>E.pts[dir].slice(0,2).join(', ');
+const PASOS=()=>{const T=E.pts.length,n0=q**3,c=q*q+q+1,F=`F<sub>${q}</sub>`;return [
+ {b:`${F}³`,t:`El espacio afín ${F}³`,x:`Son las ternas (<i>x</i>, <i>y</i>, <i>z</i>). Las dibujamos por capas: una cuadrícula de ${q} × ${q} por cada valor de <i>z</i>. En cada punto está escrito (<i>x</i>, <i>y</i>).`,n:`${q}³ = ${n0} puntos`,o:{vis:[]}},
+ {b:'Una dirección',t:'Una recta que sube',d:'sube',x:()=>`Partimos en (0, 0, 0) y avanzamos en la dirección ${D()}: al subir una capa, nos movemos (${uv()}), módulo ${q}. La recta tiene un punto en cada capa. Le agregamos un punto más, al infinito, que marca su dirección. Lo anotamos (${uv()}).`,n:`${q} + 1 = ${q+1} puntos en la recta`,o:()=>({vis:[dir],dir,una:1,nuevo:1})},
+ {b:'Sus paralelas',t:'Las paralelas llegan al mismo punto',d:'sube',x:()=>`Desde cada punto de la capa <i>z</i> = 0 sale una recta con la dirección ${D()}. Son ${q*q} paralelas que cubren todo el espacio y no se cortan entre sí. Ahora se cortan todas en el punto (${uv()}) del infinito, igual que las paralelas de pendiente <i>m</i> se cortaban en <i>h<sub>m</sub></i>.`,n:`${q*q} rectas, un solo punto nuevo`,o:()=>({vis:[dir],dir})},
+ {b:'Las que suben',t:`Las ${q*q} direcciones que suben`,d:'sube',x:()=>`Cada dirección (<i>u</i>, <i>v</i>, 1) da un punto nuevo. La recta que sale del origen pasa por el punto (<i>u</i>, <i>v</i>) de la capa <i>z</i> = 1. Por eso las direcciones se ordenan solas en una cuadrícula igual a esa capa. Toca una para ver su recta.`,n:`${n0} + ${q*q} = ${n0+q*q} puntos`,o:()=>({vis:rango(0,q*q),dir,una:1})},
+ {b:'Horizontales',t:`Las ${q+1} direcciones horizontales`,d:'hor',x:()=>`Faltan las rectas que no cambian de capa. Sus direcciones son las pendientes de siempre, así que dan los puntos <i>h<sub>m</sub></i>. Una recta de pendiente <i>m</i> tiene paralelas en todas las capas, y todas llegan al mismo <i>h<sub>m</sub></i>: hay una sola recta <i>L</i><sub>∞</sub>, común a las ${N3[q]} capas. Toca un <i>h<sub>m</sub></i>.`,n:`${n0} + ${q*q} + ${q+1} = ${T} puntos`,o:()=>({dir})},
+ {b:'<i>H</i><sub>∞</sub>',t:'El infinito es un plano',x:`Mira solo los puntos nuevos: una cuadrícula de ${q} × ${q} y los ${q+1} puntos de <i>L</i><sub>∞</sub>. Es el mismo dibujo del plano proyectivo de orden ${q}. Aquí un punto es una dirección, y una recta reúne las direcciones que caben en un mismo plano del espacio. Este plano es <i>H</i><sub>∞</sub>. Toca un punto para ver sus paralelas.`,n:`${q*q} + ${q+1} = ${c} puntos al infinito`,o:()=>({dir}),libre:1},
+ {b:'Una carta',t:'Cada carta es un plano',c:()=>alAzar(1),x:()=>`Ahora cada punto recibe un símbolo. `+(typeof E.planos[ej[0]].corte[0]==='number'?`El plano ${nomPl(E,ej[0])} corta cada capa en una recta, siempre con la misma pendiente: son ${q*q} puntos. Dentro de él caben ${q+1} direcciones, que forman una recta de <i>H</i><sub>∞</sub>.`:`El plano ${nomPl(E,ej[0])} es una capa completa, con ${q*q} puntos. Sus ${q+1} direcciones son las horizontales: la recta <i>L</i><sub>∞</sub>.`),n:`${q*q} + ${q+1} = ${c} símbolos en cada carta`},
+ {b:'Planos paralelos',t:'Los planos paralelos se cortan en el infinito',c:()=>{const e=E.planos[alAzar(1)[0]].e;return E.planos.map((k,i)=>[0,1,2].every(j=>k.e[j]===e[j])?i:-1).filter(i=>i>=0)},x:()=>`${lista(ej.map(k=>nomPl(E,k)))} no se tocan en ${F}³, pero tienen las mismas direcciones: comparten su recta de <i>H</i><sub>∞</sub>. Hay ${q} planos por cada una de las ${c} rectas de <i>H</i><sub>∞</sub>. Falta uno, el propio <i>H</i><sub>∞</sub>, que también es una carta.`,n:`${q} · ${c} + 1 = ${T} cartas`},
+ {b:'Dos',t:'Dos cartas comparten una recta',c:()=>alAzar(2),x:()=>`El plano ${nomPl(E,ej[0])} y el plano ${nomPl(E,ej[1])} se cortan en una recta. Por eso dos cartas comparten siempre ${q+1} símbolos, y para tener un Dobble hace falta una tercera.`,n:`${q+1} símbolos en común`},
  {b:'Tres',t:'Tres cartas comparten un símbolo',c:()=>alAzar(3,1),x:()=>`La tercera carta, ${nomPl(E,ej[2])}, corta esa recta en un único punto: ${nomPt(E,comunes(E,ej)[0])}. Ese es el juego: encontrar el símbolo que está en las tres.`,n:'1 símbolo en común'},
  {b:'Excepción',t:'Tres cartas por una misma recta',c:()=>alAzar(3,q+1),x:()=>`Si la tercera carta contiene la recta de las otras dos, las tres comparten ${q+1} símbolos. Pasa en ${q===2?'35 de las 455':'520 de las 9880'} ternas. En el juego, el mazo se ordena para evitarlas.`,n:`${q+1} símbolos en común`}]};
 function ir(k,otra=true){
-  const S=PASOS();paso=Math.max(0,Math.min(S.length-1,k));const s=S[paso];if(otra)ej=s.c?s.c():[];
+  const S=PASOS();paso=Math.max(0,Math.min(S.length-1,k));const s=S[paso],a=q**3,b=a+q*q;if(otra)ej=s.c?s.c():[];
+  if(s.libre){if(otra)dir=null}else if(s.d==='sube'){if(dir===null||dir<a||dir>=b)dir=a+q+1}else if(s.d==='hor'){if(dir===null||dir<b||dir>=b+q+1)dir=b+1}
   $('e-pasos').innerHTML=S.map((x,i)=>`<button data-k="${i}" ${i===paso?'aria-current="step"':i<paso?'class="ya"':''}>${x.b}</button>`).join('');
   const x=typeof s.x==='function'?s.x():s.x,com=ej.length>1?comunes(E,ej):[];
   $('e-txt').innerHTML=`<h2>${s.t}</h2><p>${x}</p><p class="n">${s.n}</p>`;
-  $('e-fig').innerHTML=dibujo(ej,{sinInf:s.s});
-  $('e-ant').disabled=!paso;$('e-sig').disabled=paso===S.length-1;$('e-otro').hidden=!s.c;
+  const o=typeof s.o==='function'?s.o():s.o;$('e-fig').innerHTML=dibujo(ej,o?{...o,coord:1}:{});$('e-fig').classList.toggle('elige',!!s.d&&paso>2||!!s.libre);
+  $('e-ant').disabled=!paso;$('e-sig').disabled=paso===S.length-1;$('e-otro').hidden=!s.c&&!s.d;$('e-vista').hidden=!s.c;{const z=$('e-pasos'),n=z.children[paso];z.scrollLeft=n.offsetLeft-z.offsetLeft-(z.clientWidth-n.offsetWidth)/2}$('e-otro').textContent=s.d?'Otra dirección':'Otro ejemplo';
   $('e-cartas').innerHTML=ej.map((c,j)=>`<div style="--k:var(--${CO[j]})">${carta(c,c*7919+paso,false)}<span class="eq">${nomPl(E,c)}</span></div>`).join('');
   for(const n of $('e-cartas').querySelectorAll('.s'))if(com.includes(+n.dataset.q))n.classList.add('ok');
 }
@@ -1246,7 +1270,7 @@ function punto(w){
   for(const x of $('e-mesa').querySelectorAll('.s')){x.classList.remove('br','no');x.classList.add(+x.dataset.q===J.sol?'ok':'no')}
   $('e-mesa').querySelectorAll('.bloq').forEach(x=>x.classList.remove('bloq'));$('e-pista').disabled=true;
   decir(w?'Punto para Fano, el robot.':`¡Punto para ti! ${seg(rt)}`);
-  $('e-corte').hidden=false;$('e-corte').innerHTML=dibujo(l,{mudo:1})+`<div><h3>El último acierto, en el espacio</h3><p>${l.map((c,j)=>`<b style="color:var(--${CO[j]})">${nomPl(E,c)}</b>`).join(', ').replace(/, (?=[^,]*$)/,' y ')} se cortan en ${nomPt(E,J.sol)}, ${nomS(J.sol)}.</p><p class="muted">Las dos cartas que quedan comparten una recta. La carta nueva la corta en un solo punto: basta buscar entre ${q+1} ${cosa()}s.</p></div>`;
+  $('e-corte').hidden=false;$('e-corte').innerHTML=dibujo(l,{mudo:1})+`<div><h3>El último acierto, en el espacio</h3><p>${lista(l.map((c,j)=>`<b style="color:var(--${CO[j]})">${nomPl(E,c)}</b>`))} se cortan en ${nomPt(E,J.sol)}, ${nomS(J.sol)}.</p><p class="muted">Las dos cartas que quedan comparten una recta. La carta nueva la corta en un solo punto: basta buscar entre ${q+1} ${cosa()}s.</p></div>`;
   luego(()=>{const c=$('e-mesa').querySelector(`[data-j="${J.vieja}"] .carta`),d=$('e-torres').children[w+1]?.querySelector('.base');
     if(quieto||!c||!d)return;const a=c.getBoundingClientRect(),b=d.getBoundingClientRect(),n=c.cloneNode(true);
     n.classList.add('vuela');n.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;transform-origin:0 0`;document.body.append(n);c.style.visibility='hidden';
@@ -1287,9 +1311,11 @@ for(const k of ['e-quien','e-nivel','e-largo']){const v=lee(k,null),n=$(k);if([.
 function pone(){for(const b of $('e-q').children)b.setAttribute('aria-pressed',+b.dataset.q===q);for(const k of ['','2']){$('e-cara'+k).value=tipo;$('e-disp'+k).value=disp}}
 for(const k of ['','2']){$('e-cara'+k).onchange=e=>{tipo=e.target.value;guarda('e-cara',tipo);refresca()};$('e-disp'+k).onchange=e=>{disp=e.target.value;guarda('e-disp',disp);refresca()}}
 const refresca=()=>{pone();jugar?portada():ir(paso,false)};
-$('e-q').onclick=e=>{const b=e.target.closest('button');if(!b)return;q=+b.dataset.q;E=ES[q];guarda('e-q',q);pone();jugar?portada():ir(paso)};
+$('e-q').onclick=e=>{const b=e.target.closest('button');if(!b)return;q=+b.dataset.q;E=ES[q];dir=null;guarda('e-q',q);pone();jugar?portada():ir(paso)};
 $('e-pasos').onclick=e=>{const b=e.target.closest('button');if(b)ir(+b.dataset.k)};
-$('e-ant').onclick=()=>ir(paso-1);$('e-sig').onclick=()=>ir(paso+1);$('e-otro').onclick=()=>ir(paso);
+$('e-ant').onclick=()=>ir(paso-1);$('e-sig').onclick=()=>ir(paso+1);$('e-otro').onclick=()=>{if(PASOS()[paso].d){const a=q**3,b=a+q*q;dir=dir<b?a+(dir-a+1)%(q*q):b+(dir-b+1)%(q+1);ir(paso,false)}else ir(paso)};
+$('e-fig').onclick=e=>{const s=PASOS()[paso],n=e.target.closest('.pt');if(!n||!(s.libre||s.d))return;const i=+n.dataset.q,a=q**3,b=a+q*q;
+  if(i<a||s.d==='sube'&&i>=b||s.d==='hor'&&i<b)return;dir=s.libre&&dir===i?null:i;ir(paso,false)};
 $('e-modo').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.h};
 let jugar=false;
 return {vista(v,j){

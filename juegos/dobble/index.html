@@ -125,6 +125,8 @@ input:not([type=checkbox]){min-height:44px;font:inherit;font-size:16px;color:inh
 /* espacio */
 #e-dibujo .plano{align-items:start}.e-nav{margin:0 0 20px}#e-pasos{margin-bottom:14px}
 #e-fig.elige .pt{cursor:pointer}.sale{animation:sale .7s ease-out both}@keyframes sale{from{opacity:0}}@media(prefers-reduced-motion:reduce){.sale{animation:none}}
+.junto{white-space:nowrap}.e-cab{margin:0 0 10px}.traza{stroke-dasharray:1 2;stroke-dashoffset:1.03;animation:traza .6s ease-in-out forwards}@keyframes traza{to{stroke-dashoffset:0}}.quieto *{animation:none!important}.quieto .traza{stroke-dashoffset:0}
+.pulso{animation:pulso 1.3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}@keyframes pulso{50%{transform:scale(1.25);opacity:.35}}@media(prefers-reduced-motion:reduce){.traza{animation:none;stroke-dashoffset:0}.pulso{animation:none}}
 .e-cartas{display:grid;grid-template-columns:repeat(3,minmax(0,150px));gap:12px;margin-top:16px;text-align:center}
 .e-cartas:empty{display:none}.e-cartas .carta{border-color:var(--k)}.e-cartas .eq{display:block;margin-top:6px;font-size:16px}
 #e-txt{min-height:9em}#e-txt h2{font-size:clamp(24px,3vw,32px);margin-bottom:10px}#e-txt .n{margin-top:10px;font-weight:600}
@@ -244,7 +246,8 @@ dialog h2{font-size:28px;margin-bottom:12px}dialog p{margin-bottom:12px}
 <div class="opts"><div class="seg" id="e-modo" role="group" aria-label="Espacio"><button data-h="espacio">Construcción</button><button data-h="espacio-juego">Jugar con tres cartas</button></div></div>
 <div id="e-dibujo">
 <section class="plano">
-<div class="fig" id="e-fig"></div>
+<div><div class="fila e-cab"><div class="seg" id="e-persp" role="group" aria-label="Vista"><button data-v="0">Espacial</button><button data-v="1">Plana</button></div><button class="btn ghost" id="e-rep">Ver de corrido</button></div>
+<div class="fig" id="e-fig"></div></div>
 <div>
 <div class="pasos" id="e-pasos" role="group" aria-label="Pasos de la construcción"></div>
 <div class="fila e-nav"><button class="btn ghost" id="e-ant">Atrás</button><button class="btn" id="e-sig">Siguiente</button><button class="btn ghost" id="e-otro">Otro ejemplo</button></div>
@@ -580,7 +583,7 @@ const seg=ms=>(ms/1000).toFixed(1).replace('.',',')+' s';
 
 // ---------- Juego. Un solo árbitro (G) para todos los modos; corre en la pantalla local o en la de quien crea la sala.
 const JUEGO=(()=>{"use strict";
-const VER=5; // subir junto con web/version.json en cada publicación
+const VER=6; // subir junto con web/version.json en cada publicación
 const SERVIDOR=window.DOBBLE_SERVIDOR||{},EN_SITIO=true;
 const mk=s=>({get(k){try{return JSON.parse(s().getItem('dobble-'+k))}catch(e){return null}},set(k,v){try{v==null?s().removeItem('dobble-'+k):s().setItem('dobble-'+k,JSON.stringify(v))}catch(e){}}});
 const ses=mk(()=>sessionStorage),loc=mk(()=>localStorage);
@@ -1151,39 +1154,61 @@ const coor=i=>{const [x,y,z,w]=E.pts[i],t=(a,h)=>`<text text-anchor="middle" y="
 const nomS=i=>tipo==='sim'?`el símbolo «${SIM[i][0]}»`:`el número ${i+1}`;
 
 // ---- dibujo ----
-function dibujo(l,o={}){
-  const P=E.PQ,an=q===2?330:376,n0=q**3,ve=i=>!o.vis||i<n0||o.vis.includes(i),hInf=!o.vis||o.vis.length>1,arco=!o.vis||o.vis.includes(n0+q*q),dir=o.dir??null,W=q===2?760:q*an,al=q===2?330:345,cx=k=>W/2+(k-(q-1)/2)*(q===2?370:an),rd=o.coord?(q===2?44:42):q===2?38:37,com=l.length?comunes(E,l):[];
-  const yi=al+(q===2?385:372),xi=W/2-(q===2?80:40),H=yi+(q===2?165:170);let g='';
-  const pt=(i,x,y)=>{if(!ve(i))return '';const n=l.filter(k=>E.planos[k].pts.includes(i)),c=com.includes(i),r=rd*(c&&l.length>1?1.25:1);
-    if(o.coord){const d=i===dir;return `<g class="pt${i>=n0&&o.nuevo?' sale':''}" data-q="${i}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rd*(d?1.2:1)}" fill="var(--${d?'tint':'bg'})" stroke="var(--${d?'azul':'ink'})" stroke-width="${d?8:3}"/><g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(rd*(d?1.2:1)*.0135).toFixed(3)})">${coor(i)}</g></g>`}
-    return `<g data-q="${i}" opacity="${!l.length||n.length?1:.28}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="var(--${c&&l.length>1?'tint':'bg'})" stroke="var(--${n.length===1?CO[l.indexOf(n[0])]:'ink'})" stroke-width="${c&&l.length>1?8:n.length?5:3}"/>${o.mudo&&!c?'':`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(r*.0135).toFixed(3)})">${dib(i)}</g>`}</g>`};
-  let puntos='';
+// Vista V: sep = 0 es el cubo y sep = 1 las capas separadas; plano = 0 es en perspectiva y plano = 1 de frente; caja = parte visible.
+const FULL={2:[-590,1180],3:[-690,1380]}; // borde izquierdo y ancho del dibujo completo
+const tope=V=>{const m=U[q]*(q-1)/2+58;return -((q-1)/2*sube(V)+m*(.62+.38*V.plano))};
+const sube=V=>(q===2?250:190)*(1-V.sep)+80*V.sep*(1-V.plano);
+const alH=V=>tope(V)-64-(U[q]*(q-1)/2+58)*(.62+.38*V.plano);
+function vista(sep,plano,caja){ // caja: 'cubo', 'capas' (centradas) o 'todo' (con el infinito arriba)
+  const V={sep,plano},[x,w]=FULL[q],h=w*.8;
+  if(caja==='cubo'){const a=q===2?800:860;V.caja=[-a/2+20,-a*.4,a,a*.8]}
+  else if(caja==='capas')V.caja=[x,-h/2+20,w,h];
+  else{const b=-tope(V)+66,t=alH(V)-345*(.62+.38*plano)-44;V.caja=[x,(t+b)/2-h/2,w,h]}
+  return V}
+const entre=(A,B,s)=>({sep:mez1(A.sep,B.sep,s),plano:mez1(A.plano,B.plano,s),caja:A.caja.map((a,i)=>mez1(a,B.caja[i],s))}),mez1=(a,b,s)=>a+(b-a)*s;
+// Del panel k (capa, o q para el infinito) a coordenadas del dibujo
+const lleva=(V,k)=>{const c=(1-V.plano)*.4,e=.62+.38*V.plano,s=k-(q-1)/2,X=k===q?(q===2?-150:-70):s*(385+(1-V.plano)*50)*V.sep,Y=k===q?alH(V):-s*sube(V);return ([x,y])=>[X+x-c*y,Y+y*e]};
+const lugar=(V,i)=>{const n=q*q,f=i>=q**3;GEO={u:U[q],r:330};const a=pos(E.PQ,f?i-q**3:i%n);GEO=null;return lleva(V,f?q:Math.floor(i/n))(a)};
+const mapa=(d,M)=>d.replace(/(-?[\d.]+) (-?[\d.]+)/g,(_,x,y)=>M([+x,+y]).map(t=>t.toFixed(1)).join(' '));
+const recta1=(k,r)=>{const f=k===q;GEO={u:U[q],r:330};const d=tramos(E.PQ,r,0).map(t=>trazo(E.PQ,t,f?1:0,0)).join('');GEO=null;return d};
+const L8=(M)=>{GEO={u:U[q],r:330};const d=mapa(dd(rectaInf(E.PQ,0)),M);GEO=null;return d};
+/* o.l: cartas (planos) a mostrar. O bien una escena de la construcción:
+   o.coord, o.ve: puntos al infinito visibles, o.pin: {punto:{c,t}}, o.lin: [{d(V),c,w,t,s}], o.sombra(V), o.arco, o.reja, o.toca, o.apaga: 'capas' */
+function dibujo(V,o={}){
+  const P=E.PQ,l=o.l||[],n0=q**3,n=q*q,com=l.length?comunes(E,l):[],co=!!o.coord,ab=1-V.sep,m=U[q]*(q-1)/2+58,ve=i=>!o.ve||i<n0||o.ve.includes(i),hay=co?o.ve.length>0:true,pin=o.pin||{},foco=Object.keys(pin).length>0;
+  const rd=(co?41:q===2?39:37)*(1-.5*ab)*(V.plano<1&&!co?.98:1);let g='',puntos='',enc='';const T=t=>t===undefined?'':` style="animation-delay:${t}s"`;
+  const pt=i=>{if(!ve(i))return;const [x,y]=lugar(V,i),pl=l.filter(k=>E.planos[k].pts.includes(i)),c=com.includes(i)&&l.length>1,p=pin[i],inf=i>=n0;
+    const disco=(r,fill,st,w,op,cls='',est='')=>`<g ${cls} ${est}><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="var(--bg)"/><g opacity="${op}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="${fill}" stroke="var(--${st})" stroke-width="${w}"/>${co?ab>.6?'':`<g opacity="${Math.min(1,1-ab*1.6)}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(r*.0135).toFixed(3)})">${coor(i)}</g>`:o.mudo&&!c?'':`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(r*.0135).toFixed(3)})">${dib(i)}</g>`}</g></g>`;
+    if(co){const lejos=o.apaga==='capas'&&!inf&&!p?.35:foco&&(!p||p.t!==undefined)?.4:1,nace=p&&inf&&o.nace;
+      if(!nace)puntos+=`<g class="pt" data-q="${i}">${disco(rd,'var(--bg)','ink',3,lejos)}</g>`;
+      if(p)enc+=`<g class="pt" data-q="${i}">${disco(rd*1.12,`color-mix(in srgb,var(--${p.c}) 24%,var(--bg))`,p.c,9,1,p.t===undefined?'':'class="sale"',T(p.t))}</g>`}
+    else puntos+=`<g data-q="${i}">${disco(rd*(c?1.2:1),`var(--${c?'tint':'bg'})`,pl.length===1?CO[l.indexOf(pl[0])]:'ink',c?8:pl.length?5:3,!l.length||pl.length?1:.28)}</g>`};
+  const texto=(x,y,h,a='middle',z=38,x2='')=>`<text x="${x.toFixed(0)}" y="${y.toFixed(0)}" text-anchor="${a}" fill="var(--ink)" ${x2} style="font:italic 500 ${z}px var(--mat)">${h}</text>`,sb='<tspan dy="9" style="font-size:26px">∞</tspan>';
+  // Aristas verticales del cubo, mientras las capas están apiladas
+  if(ab>0)for(let i=0;i<n;i++)for(let k=1;k<q;k++){const a=lugar(V,i+(k-1)*n),b=lugar(V,i+k*n);g+=`<path d="M${a}L${b}" stroke="var(--muted)" stroke-width="3" opacity="${ab*.55}"/>`}
+  if(hay){const y=tope(V)-32,[x,,w]=V.caja;g+=`<g ${o.nuevoInf!==undefined?'class="sale"'+T(o.nuevoInf):''}><path d="M${x+14} ${y}H${x+w-14}" stroke="var(--muted)" stroke-width="3" stroke-dasharray="3 13" stroke-linecap="round"/>${texto(x+14,y-14,'en el infinito ↑','start',34)}</g>`}
   for(let k=0;k<=q;k++){
-    const f=k===q,X=f?xi:cx(k),Y=f?yi:al/2+22,m=(U[q]*(q-1))/2+58;let s='';
-    if(!f||hInf)s+=`<rect x="${-m}" y="${-m}" width="${2*m}" height="${2*m}" rx="16" fill="var(--surf)"/>`;
-    l.forEach((c,j)=>{if(E.planos[c].corte[k]==='todo')s+=`<rect x="${-m}" y="${-m}" width="${2*m}" height="${2*m}" rx="16" fill="var(--${CO[j]})" fill-opacity=".16" stroke="var(--${CO[j]})" stroke-width="5"/>`});
-    // Rectas que coinciden se dibujan una sobre otra, cada vez más finas
+    const f=k===q,M=lleva(V,k),pan=(a,x='')=>`<path d="M${[[-m,-m],[m,-m],[m,m],[-m,m]].map(z=>M(z).map(t=>t.toFixed(1))).join('L')}Z" ${a} ${x}/>`;let s='';
+    if(!f||!co||o.reja!==undefined)s+=pan(`fill="var(--surf)" stroke="var(--surf)" stroke-width="16" stroke-linejoin="round" fill-opacity="${1-.35*ab}"`,f&&o.reja?`class="sale"`:'');
+    if(!f&&ab>0)for(let j=0;j<q;j++)for(const r of [j,q*q+j])s+=`<path d="${mapa(recta1(k,r),M)}" stroke="var(--muted)" stroke-width="3" fill="none" opacity="${ab*.55}"/>`;
+    l.forEach((c,j)=>{if(E.planos[c].corte[k]==='todo')s+=pan(`fill="var(--${CO[j]})" fill-opacity=".16" stroke="var(--${CO[j]})" stroke-width="5" stroke-linejoin="round"`)});
     const pila={};if(f){pila.L=l.filter(c=>E.pts.slice(-q-1).every((_,j)=>E.planos[c].pts.includes(E.pts.length-1-j)));
-      if(arco)s+=`<path d="${dd(rectaInf(P,0))}" fill="none" stroke="var(--muted)" stroke-width="4"/>`}
+      if(!co||o.arco!==undefined)s+=`<path d="${L8(M)}" fill="none" stroke="var(--${o.apaga?'azul':'muted'})" stroke-width="${o.apaga?7:4}" ${o.arco?`pathLength="1" class="traza"${T(o.arco)}`:''}/>`}
+    if(f&&o.apaga)s+=pan('fill="none" stroke="var(--azul)" stroke-width="7" stroke-linejoin="round" class="sale"');
+    // Rectas que coinciden se dibujan una sobre otra, cada vez más finas
     l.forEach(c=>{const r=E.planos[c].corte[k];if(typeof r==='number')(pila[r]||=[]).push(c)});
-    for(const r in pila)pila[r].forEach((c,j)=>{const d=r==='L'?dd(rectaInf(P,0)):tramos(P,+r,0).map(t=>trazo(P,t,f?1:0,0)).join('');
-      s+=`<path d="${d}" fill="none" stroke="var(--${CO[l.indexOf(c)]})" stroke-width="${[[8],[18,7],[28,17,6]][pila[r].length-1][j]}" stroke-linecap="round" stroke-linejoin="round"/>`});
-    // Una dirección horizontal: en cada capa, las paralelas de esa pendiente
-    if(!f&&dir!==null&&dir>=n0+q*q){const m2=P.pend[dir-n0-q*q];P.rectas.forEach((R,j)=>{if(R.m===m2)s+=`<path class="sale" d="${tramos(P,j,0).map(t=>trazo(P,t,0,0)).join('')}" fill="none" stroke="var(--azul)" stroke-width="7" stroke-linecap="round"/>`})}
-    let u='';for(let i=0;i<q*q;i++){const [x,y]=pos(P,i);u+=pt(k*q*q+i,x,y)}
-    if(f)for(let i=q*q;i<=q*q+q;i++){const [x,y]=pos(P,i);u+=pt(n0+i,x,y)}
-    const t=(x,y,h)=>`<text x="${x}" y="${y}" text-anchor="middle" fill="var(--ink)" style="font:italic 500 38px var(--mat)">${h}</text>`,sb='<tspan dy="9" style="font-size:26px">∞</tspan>';
-    s+=f?(hInf&&arco?t(-m-46,10,'H'+sb):'')+(arco?t(q===2?284:290,-222,'L'+sb):''):t(0,-m-12,`z <tspan style="font-style:normal">= ${k}</tspan>`);
-    g+=`<g transform="translate(${X} ${Y})">${s}</g>`;puntos+=`<g transform="translate(${X} ${Y})">${u}</g>`;
+    for(const r in pila)pila[r].forEach((c,j)=>{s+=`<path d="${r==='L'?L8(M):mapa(recta1(k,+r),M)}" fill="none" stroke="var(--${CO[l.indexOf(c)]})" stroke-width="${[[8],[18,7],[28,17,6]][pila[r].length-1][j]}" stroke-linecap="round" stroke-linejoin="round"/>`});
+    if(f){const a=M([-m-14,20]),b=M([255,-262]);if(!co||o.apaga||o.arco!==undefined&&o.reja!==undefined&&o.ve.length===n+q+1&&o.total)s+=texto(a[0]-30,a[1],'H'+sb,'end');if(!co||o.arco!==undefined)s+=texto(b[0]+34,b[1]-4,'L'+sb,'start')}
+    else if(V.sep>.5){const a=M([0,m]);s+=texto(a[0],a[1]+42,`z <tspan style="font-style:normal">= ${k}</tspan>`,'middle',38,`opacity="${2*V.sep-1}"`)}
+    else{const a=M([-m,m]);s+=texto(a[0]-16,a[1]+4,`z <tspan style="font-style:normal">= ${k}</tspan>`,'end',30,`opacity="${1-2*V.sep}"`)}
+    g+=s;
   }
-  // Una dirección que sube: cada recta tiene un punto por capa y todas sus paralelas terminan en el mismo punto al infinito
-  if(dir!==null&&dir<n0+q*q){const [u,v]=E.pts[dir],lu=(i,k)=>{const [a,b]=pos(P,i);return k===q?[xi+a,yi+b]:[cx(k)+a,al/2+22+b]};
-    for(let a=0;a<q*q;a++){if(o.una&&a)break;const x=a%q,y=Math.floor(a/q),L=Array.from({length:q},(_,k)=>lu((y+k*v)%q*q+(x+k*u)%q,k)),Z=lu(dir-n0,q);let d=`M${L[0]}`;
-      for(let k=1;k<q;k++)d+=`Q${(L[k-1][0]+L[k][0])/2} ${(L[k-1][1]+L[k][1])/2-34} ${L[k]}`;
-      d+=`Q${L.at(-1)[0]+20} ${(L.at(-1)[1]+Z[1])/2+90} ${Z}`;
-      g+=`<path class="sale" d="${d}" fill="none" stroke="var(--${['azul','rojo','verde'][y]})" stroke-width="${o.una?8:5}" stroke-linecap="round"${o.una||!x?'':` stroke-dasharray="${x===1?'18 12':'1 12'}"`}/>`}}
-  g+=puntos;
-  return `<svg viewBox="0 -28 ${W} ${H+28}" role="img" aria-label="Espacio proyectivo de orden ${q}, por capas">${g}</svg>`;
+  if(o.sombra)g+=`<path class="sale"${T(o.sombraT)} d="${o.sombra(V)}" fill="var(--azul)" fill-opacity=".2" stroke="var(--azul)" stroke-opacity=".35" stroke-width="3" stroke-linejoin="round"/>`;
+  for(const x of o.lin||[])g+=`<path d="${x.d(V)}" pathLength="1" fill="none" stroke="var(--${x.c})" stroke-width="${x.w||8}" stroke-linecap="round" stroke-linejoin="round"${x.t===undefined?'':` class="traza" style="animation-delay:${x.t}s;animation-duration:${x.s||.6}s"`}/>`;
+  for(let i=0;i<E.pts.length;i++)pt(i);
+  let fin='';if(o.toca!=null&&!lee('e-toque',0)){const [x,y]=lugar(V,o.toca);
+    fin=`<g class="toca" pointer-events="none"><circle class="pulso" cx="${x}" cy="${y}" r="${rd*1.35}" fill="none" stroke="var(--azul)" stroke-width="8"/><g class="sale" style="animation-delay:.3s"><rect x="${x+76}" y="${y-22}" width="240" height="66" rx="33" fill="var(--azul)"/><path d="M${x+86} ${y-6}L${x+58} ${y+4}L${x+82} ${y+20}Z" fill="var(--azul)"/><text x="${x+196}" y="${y+23}" text-anchor="middle" fill="var(--bg)" style="font:600 35px var(--sans)">Toca un punto</text></g></g>`}
+  return `<svg viewBox="${(o.caja||V.caja).map(t=>t.toFixed(1)).join(' ')}" role="img" aria-label="Espacio proyectivo de orden ${q}, por capas">${g}${puntos}${enc}${fin}</svg>`;
 }
 
 // ---- cartas ----
@@ -1204,32 +1229,90 @@ function carta(k,sem,boton,cls=''){
 // ---- construcción paso a paso ----
 let paso=0,ej=[];
 const alAzar=(n,dim)=>{for(;;){const l=baraja(E.planos.length,Math.random).slice(0,n);if(l.every(k=>E.planos[k].e.slice(0,3).some(x=>x))&&(n<3||comunes(E,l).length===dim))return l}};
-const N3=['','','dos','tres'],lista=l=>'Los planos '+l.join(', '),rango=(a,b)=>Array.from({length:b-a},(_,k)=>q**3+a+k);
-let dir=null; // dirección elegida: índice de un punto al infinito
-const D=()=>`(${E.pts[dir].slice(0,3).join(', ')})`,uv=()=>E.pts[dir].slice(0,2).join(', ');
-const PASOS=()=>{const T=E.pts.length,n0=q**3,c=q*q+q+1,F=`F<sub>${q}</sub>`;return [
- {b:`${F}³`,t:`El espacio afín ${F}³`,x:`Son las ternas (<i>x</i>, <i>y</i>, <i>z</i>). Las dibujamos por capas: una cuadrícula de ${q} × ${q} por cada valor de <i>z</i>. En cada punto está escrito (<i>x</i>, <i>y</i>).`,n:`${q}³ = ${n0} puntos`,o:{vis:[]}},
- {b:'Una dirección',t:'Una recta que sube',d:'sube',x:()=>`Partimos en (0, 0, 0) y avanzamos en la dirección ${D()}: al subir una capa, nos movemos (${uv()}), módulo ${q}. La recta tiene un punto en cada capa. Le agregamos un punto más, al infinito, que marca su dirección. Lo anotamos (${uv()}).`,n:`${q} + 1 = ${q+1} puntos en la recta`,o:()=>({vis:[dir],dir,una:1,nuevo:1})},
- {b:'Sus paralelas',t:'Las paralelas llegan al mismo punto',d:'sube',x:()=>`Desde cada punto de la capa <i>z</i> = 0 sale una recta con la dirección ${D()}. Son ${q*q} paralelas que cubren todo el espacio y no se cortan entre sí. Ahora se cortan todas en el punto (${uv()}) del infinito, igual que las paralelas de pendiente <i>m</i> se cortaban en <i>h<sub>m</sub></i>.`,n:`${q*q} rectas, un solo punto nuevo`,o:()=>({vis:[dir],dir})},
- {b:'Las que suben',t:`Las ${q*q} direcciones que suben`,d:'sube',x:()=>`Cada dirección (<i>u</i>, <i>v</i>, 1) da un punto nuevo. La recta que sale del origen pasa por el punto (<i>u</i>, <i>v</i>) de la capa <i>z</i> = 1. Por eso las direcciones se ordenan solas en una cuadrícula igual a esa capa. Toca una para ver su recta.`,n:`${n0} + ${q*q} = ${n0+q*q} puntos`,o:()=>({vis:rango(0,q*q),dir,una:1})},
- {b:'Horizontales',t:`Las ${q+1} direcciones horizontales`,d:'hor',x:()=>`Faltan las rectas que no cambian de capa. Sus direcciones son las pendientes de siempre, así que dan los puntos <i>h<sub>m</sub></i>. Una recta de pendiente <i>m</i> tiene paralelas en todas las capas, y todas llegan al mismo <i>h<sub>m</sub></i>: hay una sola recta <i>L</i><sub>∞</sub>, común a las ${N3[q]} capas. Toca un <i>h<sub>m</sub></i>.`,n:`${n0} + ${q*q} + ${q+1} = ${T} puntos`,o:()=>({dir})},
- {b:'<i>H</i><sub>∞</sub>',t:'El infinito es un plano',x:`Mira solo los puntos nuevos: una cuadrícula de ${q} × ${q} y los ${q+1} puntos de <i>L</i><sub>∞</sub>. Es el mismo dibujo del plano proyectivo de orden ${q}. Aquí un punto es una dirección, y una recta reúne las direcciones que caben en un mismo plano del espacio. Este plano es <i>H</i><sub>∞</sub>. Toca un punto para ver sus paralelas.`,n:`${q*q} + ${q+1} = ${c} puntos al infinito`,o:()=>({dir}),libre:1},
- {b:'Una carta',t:'Cada carta es un plano',c:()=>alAzar(1),x:()=>`Ahora cada punto recibe un símbolo. `+(typeof E.planos[ej[0]].corte[0]==='number'?`El plano ${nomPl(E,ej[0])} corta cada capa en una recta, siempre con la misma pendiente: son ${q*q} puntos. Dentro de él caben ${q+1} direcciones, que forman una recta de <i>H</i><sub>∞</sub>.`:`El plano ${nomPl(E,ej[0])} es una capa completa, con ${q*q} puntos. Sus ${q+1} direcciones son las horizontales: la recta <i>L</i><sub>∞</sub>.`),n:`${q*q} + ${q+1} = ${c} símbolos en cada carta`},
- {b:'Planos paralelos',t:'Los planos paralelos se cortan en el infinito',c:()=>{const e=E.planos[alAzar(1)[0]].e;return E.planos.map((k,i)=>[0,1,2].every(j=>k.e[j]===e[j])?i:-1).filter(i=>i>=0)},x:()=>`${lista(ej.map(k=>nomPl(E,k)))} no se tocan en ${F}³, pero tienen las mismas direcciones: comparten su recta de <i>H</i><sub>∞</sub>. Hay ${q} planos por cada una de las ${c} rectas de <i>H</i><sub>∞</sub>. Falta uno, el propio <i>H</i><sub>∞</sub>, que también es una carta.`,n:`${q} · ${c} + 1 = ${T} cartas`},
+const lista=l=>'Los planos '+l.join(', '),dado=n=>Math.floor(Math.random()*n),TINTAS=['azul','rojo','verde','ambar','violeta','celeste','rosa','marron','ink'];
+let plana=lee('e-plana',0)?1:0,VA=null,W=null; // VA: vista en pantalla; W: escena en pantalla
+let dirS=null,dirH=0,ini=0; // dirección que sube, pendiente horizontal, y punto de partida en z = 0
+const inf0=()=>q**3,h0=()=>q**3+q*q,junto=a=>`<span class="junto">(${a.join(', ')})</span>`,D=()=>junto(E.pts[dirS].slice(0,3)),uv=()=>junto(E.pts[dirS].slice(0,2)),vh=j=>j<q?String(j):'∞';
+// Recta horizontal de pendiente j que no da la vuelta, ordenada hacia su punto h
+const seguida=j=>{const r=E.PQ.rectas[j*q+(q===3&&j===2?2:0)].pts.slice(0,q);return q===3&&j===2?r.reverse():r};
+const une2=(A,B,s)=>[A[0]+(B[0]-A[0])*s,A[1]+(B[1]-A[1])*s],xy=a=>a.map(t=>t.toFixed(1)).join(' ');
+const tramoH=(j,k)=>V=>{const s=seguida(j).map(i=>lugar(V,i+k*q*q));return `M${xy(une2(s[0],s.at(-1),-.2))}L${xy(s.at(-1))}`};
+const colaH=(j,k)=>V=>{const s=seguida(j).map(i=>lugar(V,i+k*q*q)),A=s.at(-1),h=lugar(V,h0()+j),z=Math.hypot(A[0]-s[0][0],A[1]-s[0][1]),u=[(A[0]-s[0][0])/z,(A[1]-s[0][1])/z];return `M${xy(A)}C${xy([A[0]+u[0]*150,A[1]+u[1]*150])} ${xy([h[0]+(j===0?40:0),h[1]+190])} ${xy(h)}`};
+const enCapa=(k,r)=>V=>mapa(recta1(k,r),lleva(V,k));
+// Recta que sube: un punto por capa
+const puntosS=(d,a)=>{const [u,v]=E.pts[d],x=a%q,y=Math.floor(a/q);return Array.from({length:q},(_,k)=>k*q*q+(y+k*v)%q*q+(x+k*u)%q)};
+const saltoS=(d,a,k)=>V=>{const p=puntosS(d,a),A=lugar(V,p[k-1]),B=lugar(V,p[k]);return `M${xy(A)}L${xy(B)}`};
+const colaS=(d,a)=>V=>{const A=lugar(V,puntosS(d,a).at(-1)),Z=lugar(V,d);return `M${xy(A)}C${xy([A[0]+10,A[1]-110])} ${xy([Z[0]+50,Z[1]+130])} ${xy(Z)}`};
+const horiz=()=>Array.from({length:q+1},(_,j)=>h0()+j),suben=n=>Array.from({length:n},(_,k)=>inf0()+k);
+// Todas las paralelas de una dirección al infinito cualquiera
+function haz(d,anima){const lin=[],pin={};
+  if(d>=h0()){const j=d-h0(),c=COL[E.PQ.pend[j]];for(let k=0;k<q;k++){for(let r=j*q;r<j*q+q;r++)lin.push({d:enCapa(k,r),c,w:6,t:anima?.05:undefined,s:.5});lin.push({d:colaH(j,k),c,w:6,t:anima?.5:undefined,s:.6})}pin[d]={c,t:anima?1:undefined}}
+  else{for(let a=0;a<q*q;a++){const c=TINTAS[a],t=anima?.12*a:undefined,p=puntosS(d,a);p.forEach((i,k)=>{pin[i]={c,t:anima?t+.25*k:undefined};if(k)lin.push({d:saltoS(d,a,k),c,w:5,t:anima?t+.25*(k-1):undefined,s:.25})});lin.push({d:colaS(d,a),c,w:5,t:anima?t+.25*(q-1):undefined,s:.6})}pin[d]={c:'azul',t:anima?.12*q*q+1:undefined}}
+  return {lin,pin}}
+function rectaS(d,a,c,t0,v=1){const p=puntosS(d,a),lin=[],pin={};p.forEach((i,k)=>{pin[i]={c,t:t0+.75*k*v};if(k)lin.push({d:saltoS(d,a,k),c,w:10,t:t0+(.75*k-.55)*v,s:.55*v})});
+  lin.push({d:colaS(d,a),c,w:10,t:t0+(.75*(q-1)+.35)*v,s:.9*v});pin[d]={c,t:t0+(.75*(q-1)+1.15)*v};return {lin,pin}}
+const PASOS=()=>{const T=E.pts.length,n0=q**3,n=q*q,c=n+q+1,F=`F<sub>${q}</sub>`,co=o=>({coord:1,ve:[],...o});return [
+ {b:`${F}³`,t:`El cubo ${F}³`,x:`Son las ternas (<i>x</i>, <i>y</i>, <i>z</i>), con entradas en ${F}.`,n:`${q}³ = ${n0} puntos`,cubo:1,e:[co()],dur:1800},
+ {b:'Capas',t:'Separamos el cubo por capas',x:`La capa inferior se va a la izquierda y la superior a la derecha. En cada punto queda escrito (<i>x</i>, <i>y</i>).`,n:`${q} capas de ${n} puntos`,caja:'capas',e:[co()],dur:2600},
+ {b:'Horizontal',t:'La misma recta en cada capa',otro:'Otra pendiente',x:()=>`No se tocan, pero están juntas en un mismo plano, el sombreado. En un plano proyectivo dos rectas siempre se cortan: falta un punto. Lo agregamos en el infinito y es el mismo para todas, <i>h</i><sub>${vh(dirH)}</sub>.`,n:'Un punto nuevo, fuera de las capas',
+  e:()=>{const lin=[],pin={},s=seguida(dirH);for(let k=0;k<q;k++){const cc=CO[k];lin.push({d:tramoH(dirH,k),c:cc,w:10,t:.2+.9*k});s.forEach((i,z)=>pin[i+k*n]={c:cc,t:.25+.9*k+.18*z});lin.push({d:colaH(dirH,k),c:cc,w:8,t:.9*q+1,s:.9})}
+   pin[h0()+dirH]={c:'violeta',t:.9*q+1.8};
+   return [co({ve:[h0()+dirH],lin,pin,nace:1,nuevoInf:.9*q+.7,sombraT:.9*q+.2,sombra:V=>'M'+[[0,0],[q-1,0],[q-1,q-1],[0,q-1]].map(([a,k])=>xy(lugar(V,s[a]+k*n))).join('L')+'Z'})]},dur:7200},
+ {b:'<i>L</i><sub>∞</sub>',t:`Las ${q+1} pendientes forman una recta`,otro:'Repetir',x:`Cada pendiente aporta su punto <i>h<sub>m</sub></i>, común a todas las capas. Los ${q+1} juntos son la recta <i>L</i><sub>∞</sub> de siempre.`,n:`${n0} + ${q+1} = ${n0+q+1} puntos`,
+  e:()=>[...horiz().map((d,j)=>{const z=haz(d,1);return {...co({ve:horiz().slice(0,j+1),...z,nace:1}),ms:1900}}),co({ve:horiz(),arco:.1,toca:h0()})],toco:d=>d>=h0()&&co({ve:horiz(),arco:0,...haz(d,1)}),dur:1900*(q+1)+2200},
+ {b:'Una que sube',t:'Una recta que sube',otro:'Otra recta',x:()=>{const p=puntosS(dirS,ini).map(i=>junto(E.pts[i].slice(0,3)));return `Pasa por ${p.slice(0,-1).join(', ')} y ${p.at(-1)}: en cada capa avanza ${uv()}, módulo ${q}. Si siguiera subiendo, nunca saldría de esos puntos. Su dirección ${D()} es un punto nuevo en el infinito, que anotamos ${uv()}.`},n:`${q} puntos en las capas + 1 en el infinito`,
+  e:()=>[co({ve:[...horiz(),dirS],arco:0,...rectaS(dirS,ini,'azul',.3),nace:1})],dur:5600},
+ {b:'Sus paralelas',t:'Las paralelas llegan al mismo punto',otro:'Otra dirección',x:()=>`Todas avanzan ${uv()} por capa. Son ${n}, cubren los ${n0} puntos sin tocarse, y se cortan en el infinito, en ${uv()}.`,n:`${n} rectas, un solo punto nuevo`,e:()=>[co({ve:[...horiz(),dirS],arco:0,...haz(dirS,1),nace:1})],dur:5200},
+ {b:'Todas',t:`Las ${n} direcciones que suben`,otro:'Repetir',x:`Desde el origen sale una recta en cada dirección (<i>u</i>, <i>v</i>, 1). La que pasa por el punto (<i>u</i>, <i>v</i>) de la capa <i>z</i> = 1 llega al punto (<i>u</i>, <i>v</i>) del infinito. Por eso los puntos nuevos copian la cuadrícula de esa capa.`,n:`${n0} + ${q+1} + ${n} = ${T} puntos`,
+  e:()=>[...suben(n).map((d,j)=>({...co({ve:[...horiz(),...suben(j+1)],arco:0,reja:0,...rectaS(d,0,TINTAS[j],.05,.42),nace:1}),ms:1650})),co({ve:[...horiz(),...suben(n)],arco:0,reja:0,toca:inf0()+q-1})],toco:d=>d<h0()&&co({ve:[...horiz(),...suben(n)],arco:0,reja:0,...rectaS(d,0,'azul',.05,.5)}),dur:1650*n+2200},
+ {b:'<i>H</i><sub>∞</sub>',t:'El infinito es un plano',x:`La cuadrícula y <i>L</i><sub>∞</sub> son el mismo dibujo del plano proyectivo de orden ${q}. Sus puntos son las direcciones del espacio. Lo llamamos <i>H</i><sub>∞</sub>.`,n:`${n} + ${q+1} = ${c} puntos en el infinito`,
+  e:()=>[co({ve:[...horiz(),...suben(n)],arco:0,reja:0,apaga:'capas',toca:h0()})],toco:d=>co({ve:[...horiz(),...suben(n)],arco:0,reja:0,total:1,...haz(d,1)}),dur:3000},
+ {b:'Una carta',t:'Cada carta es un plano',c:()=>alAzar(1),x:()=>`Ahora cada punto recibe un símbolo. `+(typeof E.planos[ej[0]].corte[0]==='number'?`El plano ${nomPl(E,ej[0])} corta cada capa en una recta, siempre con la misma pendiente: son ${n} puntos. Dentro de él caben ${q+1} direcciones, que forman una recta de <i>H</i><sub>∞</sub>.`:`El plano ${nomPl(E,ej[0])} es una capa completa, con ${n} puntos. Sus ${q+1} direcciones son las horizontales: la recta <i>L</i><sub>∞</sub>.`),n:`${n} + ${q+1} = ${c} símbolos en cada carta`},
+ {b:'Planos paralelos',t:'Los planos paralelos se cortan en el infinito',c:()=>{const e=E.planos[alAzar(1)[0]].e;return E.planos.map((k,i)=>[0,1,2].every(j=>k.e[j]===e[j])?i:-1).filter(i=>i>=0).sort((a,b)=>(q-E.planos[a].e[3])%q-(q-E.planos[b].e[3])%q)},x:()=>`${lista(ej.map(k=>nomPl(E,k)))} no se tocan en ${F}³, pero tienen las mismas direcciones: comparten su recta de <i>H</i><sub>∞</sub>. Hay ${q} planos por cada una de las ${c} rectas de <i>H</i><sub>∞</sub>. Falta uno, el propio <i>H</i><sub>∞</sub>, que también es una carta.`,n:`${q} · ${c} + 1 = ${T} cartas`},
  {b:'Dos',t:'Dos cartas comparten una recta',c:()=>alAzar(2),x:()=>`El plano ${nomPl(E,ej[0])} y el plano ${nomPl(E,ej[1])} se cortan en una recta. Por eso dos cartas comparten siempre ${q+1} símbolos, y para tener un Dobble hace falta una tercera.`,n:`${q+1} símbolos en común`},
  {b:'Tres',t:'Tres cartas comparten un símbolo',c:()=>alAzar(3,1),x:()=>`La tercera carta, ${nomPl(E,ej[2])}, corta esa recta en un único punto: ${nomPt(E,comunes(E,ej)[0])}. Ese es el juego: encontrar el símbolo que está en las tres.`,n:'1 símbolo en común'},
  {b:'Excepción',t:'Tres cartas por una misma recta',c:()=>alAzar(3,q+1),x:()=>`Si la tercera carta contiene la recta de las otras dos, las tres comparten ${q+1} símbolos. Pasa en ${q===2?'35 de las 455':'520 de las 9880'} ternas. En el juego, el mazo se ordena para evitarlas.`,n:`${q+1} símbolos en común`}]};
+let relE=[],cuadroE=0,corrida=false;
+const luegoE=(f,t)=>relE.push(setTimeout(f,t)),frena=()=>{relE.forEach(clearTimeout);relE=[];cancelAnimationFrame(cuadroE)};
+const vistaDe=s=>vista(s.cubo?0:1,s.cubo?0:plana,s.cubo?'cubo':s.caja||'todo');
+const pintaE=(quieta,o=W)=>{$('e-fig').classList.toggle('quieto',!!quieta);$('e-fig').innerHTML=dibujo(VA,o)};
+// Lleva la vista a su lugar y después muestra la escena
+function viaja(B,o,fin){
+  cancelAnimationFrame(cuadroE);const A=VA||B,igual=JSON.stringify(A)===JSON.stringify(B);W=o;
+  if(igual||quieto){VA=B;fin();return}
+  const Q=o.coord?{...o,lin:[],pin:{},sombra:null,toca:null,ve:o.nace?o.ve.filter(i=>!(o.pin||{})[i]):o.ve}:o,t0=performance.now(),dura=A.sep!==B.sep?1500:750;
+  const f=t=>{const x=Math.min(1,Math.max(0,(t-t0)/dura)),s=x*x*(3-2*x);VA=x<1?entre(A,B,s):B;if(x<1){pintaE(true,Q);cuadroE=requestAnimationFrame(f)}else fin()};
+  cuadroE=requestAnimationFrame(f)}
+function escena(){ // las escenas de un paso, una tras otra
+  const s=PASOS()[paso],l=s.c?[{l:ej}]:typeof s.e==='function'?s.e():s.e;let k=0;
+  const sigue=()=>{W=l[k];pintaE(false);const ms=W.ms;k++;if(k<l.length)luegoE(sigue,quieto?Math.min(ms,900):ms)};
+  viaja(vistaDe(s),l[0],sigue);
+}
 function ir(k,otra=true){
-  const S=PASOS();paso=Math.max(0,Math.min(S.length-1,k));const s=S[paso],a=q**3,b=a+q*q;if(otra)ej=s.c?s.c():[];
-  if(s.libre){if(otra)dir=null}else if(s.d==='sube'){if(dir===null||dir<a||dir>=b)dir=a+q+1}else if(s.d==='hor'){if(dir===null||dir<b||dir>=b+q+1)dir=b+1}
+  frena();const S=PASOS();paso=Math.max(0,Math.min(S.length-1,k));const s=S[paso];
+  if(dirS===null)dirS=inf0()+q+1;
+  if(otra)ej=s.c?s.c():[];
   $('e-pasos').innerHTML=S.map((x,i)=>`<button data-k="${i}" ${i===paso?'aria-current="step"':i<paso?'class="ya"':''}>${x.b}</button>`).join('');
   const x=typeof s.x==='function'?s.x():s.x,com=ej.length>1?comunes(E,ej):[];
   $('e-txt').innerHTML=`<h2>${s.t}</h2><p>${x}</p><p class="n">${s.n}</p>`;
-  const o=typeof s.o==='function'?s.o():s.o;$('e-fig').innerHTML=dibujo(ej,o?{...o,coord:1}:{});$('e-fig').classList.toggle('elige',!!s.d&&paso>2||!!s.libre);
-  $('e-ant').disabled=!paso;$('e-sig').disabled=paso===S.length-1;$('e-otro').hidden=!s.c&&!s.d;$('e-vista').hidden=!s.c;{const z=$('e-pasos'),n=z.children[paso];z.scrollLeft=n.offsetLeft-z.offsetLeft-(z.clientWidth-n.offsetWidth)/2}$('e-otro').textContent=s.d?'Otra dirección':'Otro ejemplo';
+  escena();$('e-fig').classList.toggle('elige',!!s.toco);
+  $('e-ant').disabled=!paso;$('e-sig').disabled=paso===S.length-1;$('e-otro').hidden=!s.c&&!s.otro;$('e-otro').textContent=s.otro||'Otro ejemplo';$('e-vista').hidden=!s.c;
+  for(const b of $('e-persp').children){b.setAttribute('aria-pressed',+b.dataset.v===(s.cubo?0:plana));b.disabled=!!s.cubo&&b.dataset.v==='1'}
+  {const z=$('e-pasos'),n=z.children[paso];z.scrollLeft=n.offsetLeft-z.offsetLeft-(z.clientWidth-n.offsetWidth)/2}
   $('e-cartas').innerHTML=ej.map((c,j)=>`<div style="--k:var(--${CO[j]})">${carta(c,c*7919+paso,false)}<span class="eq">${nomPl(E,c)}</span></div>`).join('');
   for(const n of $('e-cartas').querySelectorAll('.s'))if(com.includes(+n.dataset.q))n.classList.add('ok');
+  if(corrida){if(s.dur)luegoE(()=>ir(paso+1),s.dur);else paraE()}
 }
+function paraE(){corrida=false;$('e-rep').textContent='Ver de corrido'}
+function otro(){ // otro ejemplo del mismo paso
+  const b=PASOS()[paso].b,azar1=(n,v)=>{let x;do x=dado(n);while(x===v);return x};
+  if(paso===2)dirH=(dirH+1)%(q+1);
+  if(paso===4){const v=[dirS,ini];do{dirS=inf0()+dado(q*q);ini=dado(q*q)}while(dirS===v[0]||ini===v[1])}
+  if(paso===5)dirS=inf0()+azar1(q*q,dirS-inf0());
+  ir(paso)}
+function tocaE(e){
+  const s=PASOS()[paso],n=e.target.closest('.pt'),i=n&&+n.dataset.q;if(!n||!s.toco||i<inf0())return;const o=s.toco(i);if(!o)return;
+  frena();VA=vistaDe(s);guarda('e-toque',1);if(corrida)paraE();W=o;pintaE(false)}
 
 // ---- juego: tres cartas en la mesa; sale siempre la más antigua ----
 let J=null,rel=[],libre=false,bloq=0,fallas=0;
@@ -1270,7 +1353,7 @@ function punto(w){
   for(const x of $('e-mesa').querySelectorAll('.s')){x.classList.remove('br','no');x.classList.add(+x.dataset.q===J.sol?'ok':'no')}
   $('e-mesa').querySelectorAll('.bloq').forEach(x=>x.classList.remove('bloq'));$('e-pista').disabled=true;
   decir(w?'Punto para Fano, el robot.':`¡Punto para ti! ${seg(rt)}`);
-  $('e-corte').hidden=false;$('e-corte').innerHTML=dibujo(l,{mudo:1})+`<div><h3>El último acierto, en el espacio</h3><p>${lista(l.map((c,j)=>`<b style="color:var(--${CO[j]})">${nomPl(E,c)}</b>`))} se cortan en ${nomPt(E,J.sol)}, ${nomS(J.sol)}.</p><p class="muted">Las dos cartas que quedan comparten una recta. La carta nueva la corta en un solo punto: basta buscar entre ${q+1} ${cosa()}s.</p></div>`;
+  $('e-corte').hidden=false;$('e-corte').innerHTML=dibujo(vista(1,1,'todo'),{l,mudo:1})+`<div><h3>El último acierto, en el espacio</h3><p>${lista(l.map((c,j)=>`<b style="color:var(--${CO[j]})">${nomPl(E,c)}</b>`))} se cortan en ${nomPt(E,J.sol)}, ${nomS(J.sol)}.</p><p class="muted">Las dos cartas que quedan comparten una recta. La carta nueva la corta en un solo punto: basta buscar entre ${q+1} ${cosa()}s.</p></div>`;
   luego(()=>{const c=$('e-mesa').querySelector(`[data-j="${J.vieja}"] .carta`),d=$('e-torres').children[w+1]?.querySelector('.base');
     if(quieto||!c||!d)return;const a=c.getBoundingClientRect(),b=d.getBoundingClientRect(),n=c.cloneNode(true);
     n.classList.add('vuela');n.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;transform-origin:0 0`;document.body.append(n);c.style.visibility='hidden';
@@ -1311,17 +1394,17 @@ for(const k of ['e-quien','e-nivel','e-largo']){const v=lee(k,null),n=$(k);if([.
 function pone(){for(const b of $('e-q').children)b.setAttribute('aria-pressed',+b.dataset.q===q);for(const k of ['','2']){$('e-cara'+k).value=tipo;$('e-disp'+k).value=disp}}
 for(const k of ['','2']){$('e-cara'+k).onchange=e=>{tipo=e.target.value;guarda('e-cara',tipo);refresca()};$('e-disp'+k).onchange=e=>{disp=e.target.value;guarda('e-disp',disp);refresca()}}
 const refresca=()=>{pone();jugar?portada():ir(paso,false)};
-$('e-q').onclick=e=>{const b=e.target.closest('button');if(!b)return;q=+b.dataset.q;E=ES[q];dir=null;guarda('e-q',q);pone();jugar?portada():ir(paso)};
-$('e-pasos').onclick=e=>{const b=e.target.closest('button');if(b)ir(+b.dataset.k)};
-$('e-ant').onclick=()=>ir(paso-1);$('e-sig').onclick=()=>ir(paso+1);$('e-otro').onclick=()=>{if(PASOS()[paso].d){const a=q**3,b=a+q*q;dir=dir<b?a+(dir-a+1)%(q*q):b+(dir-b+1)%(q+1);ir(paso,false)}else ir(paso)};
-$('e-fig').onclick=e=>{const s=PASOS()[paso],n=e.target.closest('.pt');if(!n||!(s.libre||s.d))return;const i=+n.dataset.q,a=q**3,b=a+q*q;
-  if(i<a||s.d==='sube'&&i>=b||s.d==='hor'&&i<b)return;dir=s.libre&&dir===i?null:i;ir(paso,false)};
+$('e-q').onclick=e=>{const b=e.target.closest('button');if(!b)return;q=+b.dataset.q;E=ES[q];dirS=null;dirH=ini=0;VA=null;paraE();guarda('e-q',q);pone();jugar?portada():ir(paso)};
+$('e-pasos').onclick=e=>{const b=e.target.closest('button');if(b){paraE();ir(+b.dataset.k)}};
+$('e-ant').onclick=()=>{paraE();ir(paso-1)};$('e-sig').onclick=()=>{paraE();ir(paso+1)};$('e-otro').onclick=()=>{paraE();otro()};$('e-fig').onclick=tocaE;
+$('e-rep').onclick=()=>{if(corrida){paraE();frena();return}corrida=true;$('e-rep').textContent='Pausa';ir(paso>7?0:paso)};
+$('e-persp').onclick=e=>{const b=e.target.closest('button');if(!b||+b.dataset.v===plana)return;plana=+b.dataset.v;guarda('e-plana',plana);paraE();ir(paso,false)};
 $('e-modo').onclick=e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.h};
 let jugar=false;
 return {vista(v,j){
-  $('e-q').hidden=!v;if(!v){if(J)portada();return}
+  $('e-q').hidden=!v;if(!v){frena();paraE();if(J)portada();return}
   jugar=j;pone();for(const b of $('e-modo').children)b.setAttribute('aria-pressed',(b.dataset.h==='espacio-juego')===j);
-  $('e-dibujo').hidden=j;$('e-juego').hidden=!j;GEO=null;if(j){if(!J)portada()}else{if(J)portada();ir(paso)}
+  $('e-dibujo').hidden=j;$('e-juego').hidden=!j;GEO=null;if(j){frena();paraE();if(!J)portada()}else{if(J)portada();ir(paso)}
 }};
 })();
 

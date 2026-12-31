@@ -97,6 +97,8 @@ button.s{cursor:pointer}
 .arrastre{position:fixed;z-index:30;pointer-events:none;transform:translate(-50%,-50%)}
 .taller.pleno{position:fixed;inset:0;z-index:20;margin:0;padding:10px 16px}
 @media(hover:hover) and (pointer:fine){.taller.p7:not(.moviendo) .llena:hover{z-index:4}.taller.p7:not(.moviendo) .llena .carta{transition:transform .15s}.taller.p7:not(.moviendo) .llena:hover .carta{transform:scale(1.6);transition-delay:.25s;opacity:1}}
+.carta.mat{border-radius:16px}.torre .carta.mat{border-radius:5px}
+.mesa.enmat{--c:min(30vw,42vh,330px)}
 .mesa .sitio.yo .carta{border-color:var(--azul);border-width:4px}
 .sitio .rot small{font-weight:400;font-size:15px;color:var(--muted)}
 .sitio.yo .rot{color:var(--azul)}
@@ -139,6 +141,7 @@ select{min-height:44px;font-size:16px;border:1px solid var(--rule);border-radius
 @media(max-width:640px){
 .mesa{flex-direction:column;gap:8px;--c:min(68vw,31vh)}
 .mesa.dos{--c:min(60vw,25vh)}
+.mesa.enmat:not(.dos){flex-direction:row;gap:12px;--c:min(44vw,46vh)}.mesa.enmat.dos{--c:min(60vw,21vh)}.mesa.enmat .rot small{display:block}.mesa.enmat:not(.dos) .sitio{align-self:flex-end}
 .mesa.dos .rival{transform:rotate(180deg)}
 .dosm{display:none}
 .torre{width:62px;font-size:13px}.torre .mini{width:42px}
@@ -183,6 +186,7 @@ dialog h2{font-size:28px;margin-bottom:12px}dialog p{margin-bottom:12px}
 <label id="l-robots">Robots <select id="robots"><option>0</option><option selected>1</option><option>2</option><option>3</option></select></label>
 <label id="l-nivel">Ritmo <select id="nivel"><option value="1.7">tranquilo</option><option value="1.1" selected>atento</option><option value="0.65">rápido</option></select></label>
 <label>Cartas con <select id="cara"><option value="sim">símbolos</option><option value="num">números</option><option value="coord">coordenadas</option></select></label>
+<label id="l-disp">Orden <select id="disp"><option value="libre">dispersa</option><option value="matriz">matriz al azar</option><option value="orden">matriz ordenada</option></select></label>
 <label id="l-largo">Partida <select id="largo"><option value="15">de 15 cartas</option><option value="30" selected>de 30 cartas</option><option value="999">mazo completo</option></select></label>
 <button class="btn" id="nueva">Empezar</button>
 <button class="btn ghost" id="ayuda">Cómo se juega</button>
@@ -447,8 +451,13 @@ function reparte(n,r){ // lugar, tamaño y giro de cada símbolo
   return o.map(k=>{const a=(g+360*k/b)*Math.PI/180,R=k===b?0:T[0];return {x:50+R*Math.cos(a),y:50+R*Math.sin(a),w:T[1]*(.8+.32*r()),g:Math.round(r()*360)}});
 }
 // Los números y coordenadas se giran poco, para no confundir 6 con 9
+// En matriz: filas × columnas, con los números al azar o de menor a mayor. La carta pasa a ser rectangular.
+const MAT={6:[3,2,.7],8:[4,2,.6],12:[4,3,.84]}; // filas, columnas y alto de cada casilla respecto de su ancho
+function rejilla(P,ri,ord,r){const n=P.p+1,[f,c,h]=MAT[n],pt=P.rectas[ri].pts,o=[...Array(n).keys()];
+  if(ord)o.sort((a,b)=>pt[a]-pt[b]);else for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+  const L=[];o.forEach((k,i)=>L[k]={x:100*(i%c+.5)/c*.92+4,y:100*(Math.floor(i/c)+.5)/f*.94+3,w:Math.min(90,105*h)/c,g:180});L.mat=`${c}/${f*h}`;return L}
 function carta(P,ri,L,boton,cls='',tipo=CARA,perm=null){
-  return `<span class="carta ${cls}">`+P.rectas[ri].pts.map((q0,k)=>{const q=perm?perm[q0]:q0,l=L[k],t=boton?'button':'span',g=tipo==='sim'?l.g:Math.round((l.g-180)/9),w=tipo==='sim'?l.w:Math.max(l.w,L.length>8?18:L.length>4?24:28);
+  return `<span class="carta ${cls}${L.mat?` mat" style="aspect-ratio:${L.mat}`:''}">`+P.rectas[ri].pts.map((q0,k)=>{const q=perm?perm[q0]:q0,l=L[k],t=boton?'button':'span',g=tipo==='sim'?l.g:Math.round((l.g-180)/9),w=tipo==='sim'?l.w:Math.max(l.w,L.length>8?18:L.length>4?24:28);
     return `<${t} class="s" data-q="${q}" ${boton?`aria-label="${rot(P,q,tipo)}"`:''} style="left:${l.x.toFixed(1)}%;top:${l.y.toFixed(1)}%;width:${w.toFixed(1)}%"><svg viewBox="-50 -50 100 100" aria-hidden="true">${cara(P,q,tipo,g)}</svg></${t}>`}).join('')+'</span>';
 }
 let CARA=['sim','num','coord'].includes(lee('cara','sim'))?lee('cara','sim'):'sim';
@@ -527,7 +536,7 @@ const seg=ms=>(ms/1000).toFixed(1).replace('.',',')+' s';
 
 // ---------- Juego. Un solo árbitro (G) para todos los modos; corre en la pantalla local o en la de quien crea la sala.
 const JUEGO=(()=>{"use strict";
-const VER=2; // subir junto con web/version.json en cada publicación
+const VER=3; // subir junto con web/version.json en cada publicación
 const SERVIDOR=window.DOBBLE_SERVIDOR||{},EN_SITIO=true;
 const mk=s=>({get(k){try{return JSON.parse(s().getItem('dobble-'+k))}catch(e){return null}},set(k,v){try{v==null?s().removeItem('dobble-'+k):s().setItem('dobble-'+k,JSON.stringify(v))}catch(e){}}});
 const ses=mk(()=>sessionStorage),loc=mk(()=>localStorage);
@@ -539,6 +548,9 @@ let me=0,room=null,peer=null,conn=null,G=null,S=null,myName='',heard=0,token=nul
 let P=[]; // participantes, solo en el árbitro: {name,token,conn,heard,bot,local}; P[0] es quien arbitra
 const here=q=>q===P[0]||q.bot||q.local||!!q.conn?.open;
 const caraDe=q=>q===11?'num':CARA;
+// Disposición de los números. La fija quien crea la sala, igual para todos: ordenada es mucho más fácil.
+const DISP=['libre','matriz','orden'],dispDe=q=>{if(!MAT[q+1]||caraDe(q)==='sim')return 'libre';const v=lee('disp'+q,null);return DISP.includes(v)?v:q===11?'matriz':'libre'};
+const pone=(q,ri,s,d)=>d==='libre'?reparte(q+1,azar(s)):rejilla(PL[q],ri,d==='orden',azar(s));
 
 // ---- árbitro ----
 let rec={},vio={},tR=[],tFin=0,tPaso=0; // toques recibidos, momento en que cada persona vio la carta, y relojes
@@ -546,12 +558,12 @@ const quita=()=>{tR.forEach(clearTimeout);tR=[];clearTimeout(tFin);clearTimeout(
 const nueva=ri=>({ri,s:Math.floor(Math.random()*2**31)});
 const BASE={2:1.5,3:2,5:3.2,7:4.6,11:8.5}; // segundos que tarda un robot atento, según p
 function deal(){
-  const o={p,cara:caraDe(p),largo:+$('largo').value,nivel:+$('nivel').value};quita();
+  const o={p,cara:caraDe(p),disp:dispDe(p),largo:+$('largo').value,nivel:+$('nivel').value};quita();
   P=P.filter(q=>here(q)&&!q.bot);
   const nb=room||modo()==='robot'?+$('robots').value:0;for(let i=0;i<nb;i++)P.push({name:BOTS[i],bot:true});
   const N=PL[o.p].rectas.length;while(P.length>N-2&&P.at(-1).bot)P.pop();
   const m=revuelve([...Array(N).keys()]).map(nueva);
-  G={gid:code(),p:o.p,cara:o.cara,nivel:o.nivel,tops:P.map(()=>m.pop()),n:P.map(()=>0),pila:m.slice(0,o.largo),r:0,centro:null,fase:'listos',ult:null,e:G?.e||0,t0:0,largo:Math.min(m.length,o.largo),todo:m.length<=o.largo,mal:0};
+  G={gid:code(),p:o.p,cara:o.cara,disp:o.disp,nivel:o.nivel,tops:P.map(()=>m.pop()),n:P.map(()=>0),pila:m.slice(0,o.largo),r:0,centro:null,fase:'listos',ult:null,e:G?.e||0,t0:0,largo:Math.min(m.length,o.largo),todo:m.length<=o.largo,mal:0};
   push();tPaso=setTimeout(ronda,room||P.length>1?2700:900);
 }
 function ronda(){
@@ -594,8 +606,8 @@ function act(who,m){ // mensajes de quienes están en la sala
 }
 function push(){
   let s={phase:'lobby'};
-  if(G){G.e++;const {p,cara,r,fase,centro,tops,n,ult,gid,e,dur,largo,todo,mal}=G;
-    s={phase:'juego',p,cara,r,fase,centro:fase==='listos'?null:centro,tops:P.map((_,i)=>tops[i]||null),n:P.map((_,i)=>n[i]||0),quedan:G.pila.length,ult:ult&&{...ult,ts:P.map((_,i)=>ult.ts[i]??null)},gid,e,dur:dur||0,largo,todo,mal}}
+  if(G){G.e++;const {p,cara,disp,r,fase,centro,tops,n,ult,gid,e,dur,largo,todo,mal}=G;
+    s={phase:'juego',p,cara,disp,r,fase,centro:fase==='listos'?null:centro,tops:P.map((_,i)=>tops[i]||null),n:P.map((_,i)=>n[i]||0),quedan:G.pila.length,ult:ult&&{...ult,ts:P.map((_,i)=>ult.ts[i]??null)},gid,e,dur:dur||0,largo,todo,mal}}
   Object.assign(s,{names:P.map(q=>q.name),on:P.map(here),bot:P.map(q=>!!q.bot),pp:p,cc:caraDe(p)});
   if(room){const v={room,pt,G,P:P.map(({name,token,bot})=>({name,token,bot}))};ses.set('sala',v);loc.set('sala',{...v,t:Date.now()});
     P.forEach((q,i)=>{if(i&&q.conn?.open)q.conn.send({t:'state',me:i,s})})}
@@ -759,7 +771,7 @@ let tV=0,libre=false,mio=false,bloq=[0,0],fallas=[0,0],tReloj=0,animT=[],visto='
 const limpia=()=>{animT.forEach(clearTimeout);animT=[];clearInterval(tReloj);document.querySelectorAll('.vuela').forEach(x=>x.remove())};
 const jugando=()=>!!S&&S.phase==='juego'&&S.fase!=='fin';
 const que=c=>c==='num'?'número':c==='coord'?'punto':'símbolo';
-const pinCarta=(c,b,cls)=>carta(PL[S.p],c.ri,reparte(S.p+1,azar(c.s)),b,cls||'',S.cara);
+const pinCarta=(c,b,cls)=>carta(PL[S.p],c.ri,pone(S.p,c.ri,c.s,S.disp),b,cls||'',S.cara);
 const dos=()=>!room&&modo()==='dos';
 const nombre=i=>i===me&&!dos()?'Tú':S.names[i];
 function take(s){
@@ -773,9 +785,9 @@ function take(s){
   final();
 }
 function mesa(cuenta){
-  const M=$('mesa'),d=dos(),y=S.tops[me];M.className='mesa '+(d?'dos':modo());
+  const M=$('mesa'),d=dos(),y=S.tops[me];M.className='mesa '+(d?'dos':modo())+(S.disp!=='libre'?' enmat':'');
   const sitio=(i,cls)=>`<div class="sitio ${cls}" data-j="${i}"><p class="rot">${d?esc(S.names[i])+': '+S.n[i]:'Tu carta'}</p>${pinCarta(S.tops[i],S.fase!=='fin')}</div>`;
-  const cen=S.fase==='fin'?'':`<div class="sitio centro" data-j="c"><p class="rot">Carta del centro <small>quedan ${S.quedan}</small></p>${S.centro?pinCarta(S.centro,!d):`<span class="carta cuenta">${cuenta??''}</span>`}</div>`;
+  const cen=S.fase==='fin'?'':`<div class="sitio centro" data-j="c"><p class="rot">Carta del centro <small>quedan ${S.quedan}</small></p>${S.centro?pinCarta(S.centro,!d):`<span class="carta cuenta${S.disp!=='libre'?` mat" style="aspect-ratio:${rejilla(PL[S.p],0,true).mat}`:''}">${cuenta??''}</span>`}</div>`;
   M.innerHTML=d?sitio(1,'rival')+cen+sitio(0,'yo'):cen+(y?sitio(me,'yo'):'');
 }
 function torres(){
@@ -828,13 +840,13 @@ function gana(){
 function vuela(w){ // la carta del centro viaja a la torre de quien ganó
   const c=$('mesa').querySelector('[data-j="c"] .carta'),d=$('mesa').querySelector(`[data-j="${w}"] .carta`)||$('torres').querySelector(`[data-t="${w}"] .mini`);
   if(quieto||!c||!d||!c.animate)return;const a=c.getBoundingClientRect(),b=d.getBoundingClientRect(),n=c.cloneNode(true);
-  n.classList.add('vuela');n.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.width}px;transform-origin:0 0`;
+  n.classList.add('vuela');n.style.cssText=`left:${a.left}px;top:${a.top}px;width:${a.width}px;height:${a.height}px;transform-origin:0 0`;
   for(const x of n.children)x.classList.remove('ok','no');document.body.append(n);c.style.visibility='hidden';
   n.animate([{transform:'none'},{transform:`translate(${b.left-a.left}px,${b.top-a.top}px) scale(${b.width/a.width})`}],{duration:S.names.length>1?600:300,easing:'ease-in-out',fill:'forwards'});
 }
 function final(){
   mesa();const n=S.n,mx=Math.max(...n),g=n.map((x,i)=>x===mx?i:-1).filter(i=>i>=0&&S.tops[i]);let t;
-  if(S.names.length===1&&!room){const k='rec'+S.p+(S.cara==='sim'?'':S.cara)+(S.todo?'':'-'+S.largo),v=lee(k,null),hecho=S.quedan===0&&n[0]===S.largo,mj=hecho&&(v===null||S.dur<v);if(mj)guarda(k,S.dur);
+  if(S.names.length===1&&!room){const k='rec'+S.p+(S.cara==='sim'?'':S.cara)+(S.disp==='libre'?'':S.disp)+(S.todo?'':'-'+S.largo),v=lee(k,null),hecho=S.quedan===0&&n[0]===S.largo,mj=hecho&&(v===null||S.dur<v);if(mj)guarda(k,S.dur);
     t=hecho?`${S.largo} aciertos en ${seg(S.dur)}${S.mal?`, con ${S.mal} ${S.mal===1?'error':'errores'}`:''}. ${mj?'Es tu mejor tiempo.':`Tu mejor tiempo es ${seg(v)}.`}`:`Partida terminada: ${n[0]} aciertos.`}
   else if(!mx)t='Partida terminada, sin puntos.';
   else if(g.length>1)t=`Empate con ${mx}: ${g.map(nombre).join(' y ')}.`;
@@ -851,7 +863,7 @@ function lobby(){
 function controles(){
   const l=modo()==='linea'||!!room,j=jugando(),inv=l&&(me===1||me>1||!!porEntrar);
   $('opts').hidden=j||inv;$('l-robots').hidden=!(l||modo()==='robot');$('robots').options[0].hidden=$('robots').options[0].disabled=!l;if(!l&&$('robots').value==='0')$('robots').value='1';
-  $('l-nivel').hidden=!(l||modo()==='robot');$('cara').disabled=p===11;$('cara').value=caraDe(p);$('l-largo').hidden=p<5;
+  $('l-nivel').hidden=!(l||modo()==='robot');$('cara').disabled=p===11;$('cara').value=caraDe(p);$('l-largo').hidden=p<5;$('l-disp').hidden=!MAT[p+1]||caraDe(p)==='sim';$('disp').value=dispDe(p);
   $('nueva').hidden=l&&!room;$('nueva').textContent=S&&S.phase==='juego'?'Otra partida':'Empezar';$('quien').disabled=!!room;
   $('sala').hidden=!l||j||!!(S&&S.phase==='juego'&&me);$('net').hidden=!room;$('sala-n').hidden=!!room||!EN_SITIO;$('sala-l').hidden=!room||!!me;
   $('sala-t').textContent=room?(me?'Estás en la sala':'Tu sala está lista'):porEntrar?'Te invitaron a jugar Dobble':'Jugar en línea';
@@ -865,9 +877,9 @@ function controles(){
 let porEntrar=null;
 function espera(){ // portada del juego, sin partida
   if(room)return;quita();limpia();G=S=null;visto='';P=[];me=0;$('corte').hidden=true;$('corte').innerHTML='';$('torres').innerHTML='';controles();
-  const c=caraDe(p),r=lee('rec'+p+(c==='sim'?'':c),null),n=PL[p].rectas.length;
+  const c=caraDe(p),di=dispDe(p),r=lee('rec'+p+(c==='sim'?'':c)+(di==='libre'?'':di),null),n=PL[p].rectas.length;
   $('estado').textContent=modo()==='linea'?'':`${n} cartas, ${p+1} ${que(c)}s en cada una.${modo()==='solo'&&r?` Tu mejor tiempo: ${seg(r)}.`:''}`;
-  $('mesa').className='mesa';$('mesa').innerHTML=modo()==='linea'?'':[['Carta del centro','centro',0],['Tu carta','yo',n-1]].map(([t,k,i])=>`<div class="sitio ${k}"><p class="rot">${t}</p>${carta(PL[p],i,reparte(p+1,azar(i+5)),false,'',c)}</div>`).join('');
+  $('mesa').className='mesa'+(di==='libre'?'':' enmat');$('mesa').innerHTML=modo()==='linea'?'':[['Carta del centro','centro',0],['Tu carta','yo',n-1]].map(([t,k,i])=>`<div class="sitio ${k}"><p class="rot">${t}</p>${carta(PL[p],i,pone(p,i,i+5,di),false,'',c)}</div>`).join('');
 }
 $('mesa').addEventListener('pointerdown',toca);
 $('mesa').addEventListener('click',e=>{if(e.detail===0)toca(e)}); // teclado
@@ -883,6 +895,7 @@ $('ayuda').onclick=()=>$('dlg').showModal();
 for(const k of ['quien','robots','nivel','largo']){const v=lee('o-'+k,null),e=$(k);if([...e.options].some(o=>o.value===v))e.value=v;
   e.onchange=()=>{guarda('o-'+k,e.value);if(k==='quien')espera();else controles()}}
 $('cara').onchange=e=>{ponCara(e.target.value);room?push():espera()};
+$('disp').onchange=e=>{guarda('disp'+p,e.target.value);room?push():espera()};
 // ---- entrar a una sala ----
 $('nm').value=loc.get('nombre')||'';
 function abre(v){ // crear, o recuperar la que quedó en esta pestaña
@@ -909,7 +922,7 @@ function valid(s,k){
   const n=s?.names?.length,ent=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<b,lis=a=>Array.isArray(a)&&a.length===n;
   if(!Array.isArray(s?.names)||n<2||n>99||!ent(k,1,n)||!lis(s.on)||!lis(s.bot)||!Object.hasOwn(PL,s.pp))return false;
   if(s.phase==='lobby')return true;
-  if(s.phase!=='juego'||!Object.hasOwn(PL,s.p)||!['sim','num','coord'].includes(s.cara)||s.p===11&&s.cara!=='num'||!['listos','juega','gana','fin'].includes(s.fase))return false;
+  if(s.phase!=='juego'||!Object.hasOwn(PL,s.p)||!['sim','num','coord'].includes(s.cara)||s.p===11&&s.cara!=='num'||!DISP.includes(s.disp)||s.disp!=='libre'&&!MAT[s.p+1]||!['listos','juega','gana','fin'].includes(s.fase))return false;
   const N=PL[s.p].rectas.length,c=x=>x&&ent(x.ri,0,N)&&ent(x.s,0,2**32);
   return lis(s.tops)&&s.tops.every(x=>x===null||c(x))&&lis(s.n)&&s.n.every(x=>ent(x,0,999))&&ent(s.quedan,0,N)&&ent(s.r,0,1e6)&&typeof s.gid==='string'&&(s.fase==='juega'||s.fase==='gana'?c(s.centro):true)
     &&(s.fase!=='gana'||s.ult&&ent(s.ult.w,0,n)&&s.tops[s.ult.w]&&ent(s.ult.a,0,N)&&ent(s.ult.b,0,N)&&s.ult.a!==s.ult.b&&lis(s.ult.ts)&&typeof s.ult.ts[s.ult.w]==='number'&&s.ult.ts.every(x=>x===null||typeof x==='number'))}
